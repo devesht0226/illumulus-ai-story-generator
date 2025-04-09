@@ -88,6 +88,14 @@ How should we construct more coherent and compelling narratives?
 - **Survey:** *What Makes a Good Story and How Can We Measure It?*  
   📄 https://arxiv.org/pdf/2408.14622
 
+
+---
+
+## Discord username
+
+Aditya Kumar Gupta
+Discord username: random_butter
+
 ---
 
 ## 💬 Contributions Welcome
