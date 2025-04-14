@@ -99,6 +99,9 @@ Discord username: random_butter
 Shravan Yeliyur Ravi
 Discord username: shravanyeliyurravi_06151
 
+Aishwarya Girish Kole
+Discord username: aishwarya_gk
+
 ---
 
 ## 💬 Contributions Welcome
