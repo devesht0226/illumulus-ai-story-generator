@@ -96,6 +96,9 @@ How should we construct more coherent and compelling narratives?
 Aditya Kumar Gupta
 Discord username: random_butter
 
+Shravan Yeliyur Ravi
+Discord username: shravanyeliyurravi_06151
+
 ---
 
 ## 💬 Contributions Welcome
