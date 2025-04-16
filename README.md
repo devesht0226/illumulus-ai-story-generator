@@ -104,5 +104,5 @@ Discord username: aishwarya_gk
 
 ---
 
-## 💬 Contributions Welcome
-We’re excited for your ideas and improvements. Let’s make Illumulus more magical!
+## Documentation tools
+[Weekly meeting pre and post points](https://docs.google.com/document/d/1yOPmTWPE1kDDbto1Rroj1MVtXcVD1ipGMX-pUZQnJIQ/edit?tab=t.0)
