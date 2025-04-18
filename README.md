@@ -102,6 +102,9 @@ Discord username: shravanyeliyurravi_06151
 Aishwarya Girish Kole
 Discord username: aishwarya_gk
 
+Syed Wali Ahmad Rizvi
+Discord username: waliriz
+
 ---
 
 ## Documentation tools
