@@ -1,8 +1,8 @@
 ```markdown
 
-## ✅ TODO List
+##  TODO List
 
-| #   | Task                                                                                   | Owner   | Status / Notes                                |
+| #   | Task                                                                                   | Assing   | Status / Notes                                |
 |-----|----------------------------------------------------------------------------------------|---------|-----------------------------------------------|
 | 1   | Test the params passed to LLM and record behavior                                      | Adi     | Inference left only                           |
 | 2   | Create test cases for workspace                                                        | Rizvi   | Almost done, few integration tests remain     |
