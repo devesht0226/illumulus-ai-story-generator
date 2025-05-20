@@ -16,6 +16,7 @@
 | 8   | Add framework for prompts, include P2 (see Google Sheets)                              | Adi     | Planned                                       |
 | 9   | Add benchmarking framework                                                             | Adi     | Planned                                       |
 | 10  | Image generation via multimodal models (e.g. flux)                                     | Rizvi   | In review / Can it be improved?               |
+| 2.1 | Add how to run test cases in readme                                                    | Rizvi   |                                      |
 
 ### Observations
 1. giving precise feedback works
@@ -103,12 +104,12 @@ agentic\_story/
 
 ---
 Image
-!(Agentic Story Diagram-Page-7.drawio.png)
+!(/home/prims/Projeckts/rearranging_illumulus_2025_repo/project-illumulus-ss25/only_agents/images_videos/Untitled Diagram(3)-Page-7.drawio.png)
 
 
 ---
 
-##  Configuration
+##  Configuration (TODO)
 
 1. **Copy `.env.example` to `.env`** (create if missing):
 
@@ -138,8 +139,14 @@ Run the full interactive pipeline:
 # via start_local.sh (exports env & starts pipeline)
 ./scripts/start_local.sh
 
-# or manually:
+# or manually for terminal interaction:
 python3 modules/pipeline/run_pipeline.py
+
+# for GUI interaction
+python3 modules/pipeline/gradio_pipeline.py
+
+
+
 ```
 
 1. Enter your story idea.
