@@ -4,7 +4,7 @@
 
 ---
 
-## 🗂 Directory Overview & Module Status
+##  Directory Overview & Module Status
 
 | Module          | Type      | Status         | Owner | Purpose                                                                 |
 |------------------|-----------|----------------|--------|-------------------------------------------------------------------------|
@@ -22,7 +22,7 @@
 
 ###  Core Features
 
--  **Modular agent pipeline** with dedicated components for:
+ **Modular agent pipeline** with dedicated components for:
   - `OutlineAgent`
   - `BackgroundAgent`
   - `PersonaAgent`
@@ -32,26 +32,26 @@
   - `RevisionAgent`
   - `VerificationAgent`
 
--  **Pluggable prompting strategies**, including:
+  **Pluggable prompting strategies**, including:
   - **Chain-of-Thought (CoT)** — step-by-step reasoning prompts
   - **ReAct** — interleaved reasoning and action sequences
   - **Reflexion** — self-evaluation and improvement over iterations
   - **Chain-of-Thought Sampling** — multi-path CoT with ensemble voting
   - **ReAct-CoT Hybrid** — combined tool-use with stepwise reasoning
 
--  **Human-in-the-loop** editing:
+  **Human-in-the-loop** editing:
   - Prompt review and manual override after each step
   - Optional editing via command line or `$EDITOR`
 
--  **Benchmarking-ready**:
+  **Benchmarking-ready**:
   - Hooks for evaluation metrics (e.g., BLEU, Self-BLEU, GEval, Perplexity)
   - Feedback logging for both LLM and human input
 
--  **Configurable prompting layer**:
+  **Configurable prompting layer**:
   - YAML-based prompt templates per agent
   - Strategy pattern for injecting prompting logic
 
--  **Multimodal extensions **:
+  **Multimodal extensions **:
   - Support for image generation agents via external tools (e.g., stable diffusion, flux)
 
 ---
