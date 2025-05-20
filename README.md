@@ -1,49 +1,96 @@
-
-
 # Project Illumulus SS25
 
-**Project Illumulus SS25** is an experimental research and development framework for agent-based reasoning, reflection, and thought-chaining strategies in AI systems. It is work towards  modular implementations of reasoning paradigms such as CoT (Chain-of-Thought), ReAct, and Reflexion, along with API components and frontend tooling for testing and visualization.
+**Project Illumulus SS25** is an experimental R&D framework focused on **agent-based reasoning**, **reflection**, and **thought-chaining** in AI systems. The goal is to build modular, interpretable pipelines that combine prompting strategies like **Chain-of-Thought (CoT)**, **ReAct**, and **Reflexion**, with agent orchestration and human-in-the-loop interaction.
 
-##  Directory Overview
+---
 
-## 📋 Module Status Overview
+## 🗂 Directory Overview & Module Status
 
-| Module                               | Type     | Status       | Lead/Owner | Notes |
-|--------------------------------------|----------|--------------|------------|-------|
-| `act/`                               | Internal | In Progress  | –          | Action/agent logic |
-| `api/`                               | Internal | In Progress  | –          | API backend for agents |
-| `Archive/`                           | Internal | --   | –          | Legacy or old experiments |
-| `chain_of_thought/`                 | Repo     | Ideation   | –          | Core CoT reasoning logic |
-| `chain_of_thought_sampling/`        | Repo     | Ideation    | –          | Sampling strategies for CoT |
-| `chain_of_thought_sampling____ReAct/` | Repo   | Ideation    | –          | Combined ReAct + CoT |
-| `frontend/`                          | Internal | In Progress  | –          | UI/UX components |
-| `imgs/`                              | Internal | --      | –          | Visuals and diagrams |
-| `only_agents/`                       | Repo     | ✅ Running   | –          | Agents without CoT logic |
-| `ReAct____chain_of_thought/`        | Repo     | Ideation   | –          | ReAct-CoT integration |
-| `reflexion/`                         | Repo     | Ideation  | –          | Reflexion-style self-evaluating agents |
+| Module          | Type      | Status         | Owner | Purpose                                                                 |
+|------------------|-----------|----------------|--------|-------------------------------------------------------------------------|
+| `api/`           | Internal  | 🚧 In Progress  | –      | Backend API for running agents, managing prompt dispatch, and handling LLM calls |
+| `Archive/`       | Internal  | Extra   | –      | Legacy experiments, early prototypes, and archived implementations      |
+| `frontend/`      | Internal  | 🚧 In Progress  | –      | Web-based UI/UX for agent interaction, prompt editing, and story visualization |
+| `imgs/`          | Internal  | 📁 Ready        | –      | Visual documentation, including workflow diagrams and architectural sketches |
+| `only_agents/`   | Core Repo | ✅ Active       | –      | **Central modular agent pipeline** supporting multiple prompting strategies: **Chain-of-Thought (CoT), ReAct, Reflexion, Chain-of-Thought Sampling, ReAct-CoT hybrid** |
 
-Each folder is desigend to be invidual runable entity for generating story through terminal interaction. Individual readme is inside the folder which consists the TODO, observation, purpose of the folder , how to replicate the folder, testing, workflow diagram and explanation, statistical_evaluation, personal comments, example of interaction (if its small enough) or generated story
+---
 
-##  Core Features
+##  `only_agents/`: Unified Prompting + Agents Hub (TODO)
 
-* **Chain-of-Thought (CoT)** reasoning modules
-* **ReAct**-style interactive agents with tool use
-* **Reflexion** agents with self-evaluation capabilities
-* Modular architecture for easy experimentation
-* Sampling strategies to test agent reasoning variance
-* Frontend for visualization or interaction
+`only_agents/` serves as the **core experimental engine** of the project, designed to test and evaluate different prompting paradigms in a modular, agentic architecture.
 
+###  Core Features
 
-## 📁 Archive
+-  **Modular agent pipeline** with dedicated components for:
+  - `OutlineAgent`
+  - `BackgroundAgent`
+  - `PersonaAgent`
+  - `PlotAgent`
+  - `SynthesisAgent`
+  - `FeedbackAgent`
+  - `RevisionAgent`
+  - `VerificationAgent`
 
-The `Archive/` directory includes deprecated experiments or alternative ideas kept for reference.
+-  **Pluggable prompting strategies**, including:
+  - **Chain-of-Thought (CoT)** — step-by-step reasoning prompts
+  - **ReAct** — interleaved reasoning and action sequences
+  - **Reflexion** — self-evaluation and improvement over iterations
+  - **Chain-of-Thought Sampling** — multi-path CoT with ensemble voting
+  - **ReAct-CoT Hybrid** — combined tool-use with stepwise reasoning
 
-## 📸 Visuals
+-  **Human-in-the-loop** editing:
+  - Prompt review and manual override after each step
+  - Optional editing via command line or `$EDITOR`
 
-Diagrams and visualizations are available under `imgs/`.
+-  **Benchmarking-ready**:
+  - Hooks for evaluation metrics (e.g., BLEU, Self-BLEU, GEval, Perplexity)
+  - Feedback logging for both LLM and human input
+
+-  **Configurable prompting layer**:
+  - YAML-based prompt templates per agent
+  - Strategy pattern for injecting prompting logic
+
+-  **Multimodal extensions **:
+  - Support for image generation agents via external tools (e.g., stable diffusion, flux)
+
+---
+
+> Agents are designed to be independently runnable, but can also be orchestrated as a full pipeline.  
+> Prompting behavior is abstracted through `PromptingStrategy` classes, allowing easy swapping and experimentation across methods.
+
+---
+
+##  Why This Matters
+
+This setup allows us to:
+- Experiment with prompting paradigms **without rewriting agents**
+- Run large-scale comparative studies on story quality, coherence, creativity
+- Integrate evaluation metrics (e.g. perplexity, BLEU, self-BLEU, GEval)
+- Enable **reflection-driven** revisions and verifications
+
+---
+
+## 🧩 Visual Aids (TODO)
+
+All workflow diagrams and component maps are stored in `imgs/`.
+
+---
+
+## 🏁 Getting Started (TODO)
+
+)
+
+Refer to `only_agents/README.md` for:
+- Agent architecture
+- Prompt injection system
+- Example interaction runs
+- TODOs and contribution notes
+
+---
 
 ## ✨ Acknowledgements
 
-Inspired by recent advancements in interpretable agentic behavior and AI thought-chaining research.
+This work is inspired by ongoing advancements in **interpretable LLM behavior**, **prompting frameworks**, and **agent-centric reasoning pipelines**.
 
 ---
