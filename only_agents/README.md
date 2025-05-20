@@ -1,18 +1,21 @@
 ```markdown
 
-### TODO
-1. test the params pass to LLM , its behavious record [adi][inference left only]
-2. create test case for workspace [rizvi](almost done few integration test remains)
-3. add workflow diagram in readme [adi][gemacht] 
-4. improve logging [rizvi](in process)
-5. feedback and metric addition [adi][gemacht][not integrated with workflow]
-5.1. add feedback which you are using under : agentic_story/tools/ [rizvi](yet to consider)
-5.2. add TACCO and SEANCE, different python versions [adi]
-6. use prompts_story.json to generate stories for analysis [adi][gemacht]
-7. add simple gui using Gradio for mock presentation [adi][gemacht]
-8. add framework for prompts , add P2 (check google sheets) [adi]
-9. add benchmarking [adi]
-10. image implementation from multimodel test-image generation model [flux, etc.]
+## ✅ TODO List
+
+| #   | Task                                                                                   | Owner   | Status / Notes                                |
+|-----|----------------------------------------------------------------------------------------|---------|-----------------------------------------------|
+| 1   | Test the params passed to LLM and record behavior                                      | Adi     | Inference left only                           |
+| 2   | Create test cases for workspace                                                        | Rizvi   | Almost done, few integration tests remain     |
+| 3   | Add workflow diagram in README                                                         | Adi     | ✅ Gemacht                                     |
+| 4   | Improve logging                                                                         | Rizvi   | In process                                    |
+| 5   | Feedback and metric addition                                                           | Adi     | ✅ Gemacht (not integrated with workflow)      |
+| 5.1 | Add feedback tools under `agentic_story/tools/`                                        | Rizvi   | Yet to consider                               |
+| 5.2 | Add TACCO and SEANCE (different Python versions)                                       | Adi     | Planned                                       |
+| 6   | Use `prompts_story.json` to generate stories for analysis                              | Adi     | ✅ Gemacht                                     |
+| 7   | Add simple GUI using Gradio for mock presentation                                      | Adi     | ✅ Gemacht                                     |
+| 8   | Add framework for prompts, include P2 (see Google Sheets)                              | Adi     | Planned                                       |
+| 9   | Add benchmarking framework                                                             | Adi     | Planned                                       |
+| 10  | Image generation via multimodal models (e.g. flux)                                     | Rizvi   | In review / Can it be improved?               |
 
 ### Observations
 1. giving precise feedback works
@@ -42,7 +45,7 @@ A modular, agent-based pipeline for interactive story generation with human–LL
   - Centralized settings in `configs/api_config.yml` (model, endpoint, timeouts, sampling).
   - `.env` support via `python-dotenv`.
 
-- **Streaming & Batch Modes**  
+- **Streaming & Batch Modes** (in progress-rizvi)  
   - Support for streaming or blocking LLM responses.
   - Automatic handling of JSON and NDJSON formats.
 
@@ -79,8 +82,9 @@ agentic\_story/
 
 1. **Clone the repo**  
    ```bash
-   git clone https://github.com/your-org/agentic_story.git
-   cd agentic_story
+   git clone https://git.webis.de/code-teaching/projects/project-illumulus-ss25.git
+   cd project-illumulus-ss25/only_agents
+  
 ````
 
 2. **Create & activate a virtual environment**
@@ -104,7 +108,7 @@ Image
 
 ---
 
-## 📝 Configuration
+##  Configuration
 
 1. **Copy `.env.example` to `.env`** (create if missing):
 
@@ -120,7 +124,7 @@ Image
    * `llm_api.url` / `model` / `timeout` / `stream`
    * `generation.max_tokens` / `temperature` / `top_p` / `frequency_penalty` / `presence_penalty`
 
-3. **(Optional) Logging**
+3. **(Optional) Logging** (TODO)
 
    * Configure `configs/logging.yml` to adjust log levels, handlers, and formatters.
 
@@ -130,7 +134,7 @@ Image
 
 Run the full interactive pipeline:
 
-```bash
+```bash (TODO)
 # via start_local.sh (exports env & starts pipeline)
 ./scripts/start_local.sh
 
@@ -156,17 +160,7 @@ python3 modules/pipeline/run_pipeline.py
 * **GitHub Actions**
   A workflow at `.github/workflows/ci.yml` installs dependencies and runs your test suite on every push & PR to `main`.
 
----
-
-##  Contributing
-
-1. Fork the repo & create a feature branch.
-2. Add or update tests in `tests/`.
-3. Submit a PR with a clear description of your changes.
 
 
 
-```
-![image](https://github.com/user-attachments/assets/8d5e0c61-dae6-40f9-9ae2-aa4e52a55807)
-Save this as **`README.md`** at your project root. Feel free to adjust URLs, badge images, or any section to match your organization’s conventions.
 ```
