@@ -34,11 +34,16 @@ Each folder is desigend to be invidual runable entity for generating story throu
 * Frontend for visualization or interaction
 
 
-📁 Archive
-The Archive/ directory includes deprecated experiments or alternative ideas kept for reference.
+## 📁 Archive
 
-📸 Visuals
-Diagrams and visualizations are available under imgs/.
+The `Archive/` directory includes deprecated experiments or alternative ideas kept for reference.
 
- Acknowledgements
+## 📸 Visuals
+
+Diagrams and visualizations are available under `imgs/`.
+
+## ✨ Acknowledgements
+
 Inspired by recent advancements in interpretable agentic behavior and AI thought-chaining research.
+
+---
