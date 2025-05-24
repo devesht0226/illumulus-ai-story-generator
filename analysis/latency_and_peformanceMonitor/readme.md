@@ -1,17 +1,36 @@
-![Latency](latency.png)
+![Latency](plot_1.png)
 
-![Score_Comparison_Chart(here its important to check the prompt used for scoring)](score_comparison.png)
+Figure 1: Inference Latency for Each System
+
+This plot shows the total latency in seconds required to produce output by each system.
+
+ Key Observations:
+
+The Only_agents system takes over 10× longer (137.43s) than Illumulus_2024 (12.5s), a trade-off to consider despite performance gains.
+
+This latency increase may be due to agent-based coordination or multi-model orchestration overhead.
 
 
-| Metric     | Winner                                 | Notes                                         |
-| ---------- | -------------------------------------- | --------------------------------------------- |
-| Latency    | **Illumulus\_2024**                    | \~90% faster response time                    |
-| Empathy    | Tie                                    | Minor differences across models               |
-| Surprise   | Slight to **Only\_agents** (LLaMA 3.1) | More unexpectedness in LLaMA 3.1 responses    |
-| Engagement | **Illumulus\_2024** (GPT-4o)           | More engaging outputs, especially with GPT-4o |
 
+![Score_Comparison_Chart(here its important to check the prompt used for scoring)](plot_2.png)
 
+Figure 2: Model Performance Metrics Comparison
 
+This bar chart compares empathy, surprise, and engagement scores between two models — llama3.1 and gpt4o — across two systems:
+
+Illumulus_2024
+
+Only_agents (9 agents)
+
+ Key Observations:
+
+Both models score significantly higher in all metrics when used in the Only_agents system, suggesting more engaging and emotionally rich outputs.
+
+The standard deviations are large for Only_agents, especially in surprise and engagement, indicating inconsistency or variability in scoring.
+
+Engagement scores are highest overall, exceeding 0.8 for both models in the 9-agent setup.
+
+The scores for Illumulus_2024 are consistently lower, but have tighter error margins, suggesting more stable performance albeit with lower perceived quality.
 
 *  An **agentic storytelling system** (500-word generation)
 *  Using **LLaMA 3.1 for inference**
