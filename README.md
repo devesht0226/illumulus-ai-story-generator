@@ -1,3 +1,4 @@
+
 # Project Illumulus SS25
 
 **Project Illumulus SS25** is an experimental R&D framework focused on **agent-based reasoning**, **reflection**, and **thought-chaining** in AI systems. The goal is to build modular, interpretable pipelines that combine prompting strategies like **Chain-of-Thought (CoT)**, **ReAct**, and **Reflexion**, with agent orchestration and human-in-the-loop interaction.
