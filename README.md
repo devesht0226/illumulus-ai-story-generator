@@ -1,4 +1,7 @@
-
+## TODO
+1. stories generated through agentic workflow, follows similar narration style 
+  1.1. Lack of Knowledge of different style of short story generation
+  1.2 Word analysis based on the generated stories, help to conclude the narration quality (learn from kaggle notebook and implement)
 # Project Illumulus SS25
 
 **Project Illumulus SS25** is an experimental R&D framework focused on **agent-based reasoning**, **reflection**, and **thought-chaining** in AI systems. The goal is to build modular, interpretable pipelines that combine prompting strategies like **Chain-of-Thought (CoT)**, **ReAct**, and **Reflexion**, with agent orchestration and human-in-the-loop interaction.
