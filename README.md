@@ -34,6 +34,7 @@
   - `SynthesisAgent`
   - `FeedbackAgent`
   - `RevisionAgent`
+  - `ReflexionAgent`
   - `VerificationAgent`
 
   **Pluggable prompting strategies**, including:
