@@ -2,21 +2,25 @@
 
 ##  TODO List
 
-| #   | Task                                                                                   | Assing   | Status / Notes                                |
-|-----|----------------------------------------------------------------------------------------|---------|-----------------------------------------------|
-| 1   | Test the params passed to LLM and record behavior                                      | Adi     | Inference left only                           |
-| 2   | Create test cases for workspace                                                        | Rizvi   | Almost done, few integration tests remain     |
-| 3   | Add workflow diagram in README                                                         | Adi     | ✅ Gemacht                                     |
-| 4   | Improve logging                                                                         | Rizvi   | In process                                    |
-| 5   | Feedback and metric addition                                                           | Adi     | ✅ Gemacht (not integrated with workflow)      |
-| 5.1 | Add feedback tools under `agentic_story/tools/`                                        | Rizvi   | Yet to consider                               |
-| 5.2 | Add TACCO and SEANCE (different Python versions)                                       | Adi     | Planned                                       |
-| 6   | Use `prompts_story.json` to generate stories for analysis                              | Adi     | ✅ Gemacht                                     |
-| 7   | Add simple GUI using Gradio for mock presentation                                      | Adi     | ✅ Gemacht                                     |
-| 8   | Add framework for prompts, include P2 (see Google Sheets)                              | Adi     | Planned                                       |
-| 9   | Add benchmarking framework                                                             | Adi     | Planned                                       |
-| 10  | Image generation via multimodal models (e.g. flux)                                     | Rizvi   | In review / Can it be improved?               |
-| 2.1 | Add how to run test cases in readme                                                    | Rizvi   |                                      |
+| #   | Task                                                      | Assigned | Status / Notes                            |
+| --- | --------------------------------------------------------- | -------- | ----------------------------------------- |
+| 1   | Test the params passed to LLM and record behavior         | Adi      | Inference left only                       |
+| 2   | Create test cases for workspace                           | Rizvi    | Almost done, few integration tests remain |
+| 2.1 | Add how to run test cases in README                       | Rizvi    |                                           |
+| 3   | Improve logging                                           | Rizvi    | In process                                |
+| 4   | Feedback and metric addition                              | Adi      | ✅ Gemacht (not integrated with workflow)  |
+| 4.1 | Add feedback tools under `agentic_story/tools/`           | Rizvi    | Yet to consider                           |
+| 4.2 | Add TACCO and SEANCE (different Python versions)          | Adi      | Planned                                   |
+| 5   | Add framework for prompts, include P2 (see Google Sheets) | Adi      | Planned                                   |
+| 6   | Use `prompts_story.json` to generate stories for analysis | Adi      | ✅ Gemacht                                 |
+| 7   | Add benchmarking framework                                | Adi      | Planned                                   |
+| 8   | Image generation via multimodal models (e.g. flux)        | Rizvi    | In review / Can it be improved?           |
+| 9   | Add workflow diagram in README                            | Adi      | ✅ Gemacht                                 |
+| 10  | Add simple GUI using Gradio for mock presentation         | Adi      | ✅ Gemacht                                 |
+| 11  | Reflexion Agent for better results                        | Rizvi    | ✅ Done                                    |
+| 12  | Text-to-image generation for paragraph                    | Rizvi    | Under research                            |
+| 13  | Introduce RAG in the current agentic system               | Rizvi    | Planning                                  |
+
 
 ### Observations
 1. giving precise feedback works
