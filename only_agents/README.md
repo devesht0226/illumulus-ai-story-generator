@@ -25,9 +25,9 @@
 ### Observations
 1. giving precise feedback works
 2. even though context widnow of llm (webis) is big, but for better quality it 
-shoudl be under some limit (i dont know how to find this limit), 
+should be under some limit (i dont know how to find this limit), 
 so some form keyword or summarise agent in loop/in b/w agents , may work
-3. integration test case running take alomost 45-60 mins.
+3. integration test case running take almost 45-60 mins.
 
 
 # Agentic Story Pipeline
