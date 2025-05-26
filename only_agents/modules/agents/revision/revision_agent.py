@@ -26,5 +26,5 @@ class RevisionAgent:
             {"role": "user", "content": user_content}
         ]
         # Return full revised story in one response
-        revised = self.client.send(messages, stream=False)
+        revised = self.client.send(messages, stream=False, agent_name=self.__class__.__name__)
         return revised

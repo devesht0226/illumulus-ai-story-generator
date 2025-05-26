@@ -1,7 +1,7 @@
 import re
 from modules.clients.llm_client import LLMClient
 from modules.agents.reflexion.prompts import load_reflexion_prompts
-from modules.agents.revision.revision_agent import RevisionAgent
+from modules.agents.revision.revision_agent import RevisionAgent  # ⬅ Import RevisionAgent
 
 
 def parse_score(feedback: str) -> int | None:
@@ -52,7 +52,11 @@ class ReflexionAgent:
                 {"role": "system", "content": self.system_prompt},
                 {"role": "user", "content": eval_prompt}
             ]
-            feedback_response = self.client.send(messages, stream=False)
+            feedback_response = self.client.send(
+                messages,
+                stream=False,
+                agent_name=self.__class__.__name__
+            )
             print(f"\n📋 Evaluation Feedback:\n{feedback_response}")
 
             # Parse score

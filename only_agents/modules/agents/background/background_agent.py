@@ -21,5 +21,5 @@ class BackgroundAgent:
             {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": user_content}
         ]
-        background = self.client.send(messages, stream=False)
+        background = self.client.send(messages, stream=False, agent_name=self.__class__.__name__)
         return background

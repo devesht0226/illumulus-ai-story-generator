@@ -25,5 +25,5 @@ class OutlineAgent:
             {"role": "user", "content": user_content}
         ]
         # We don't need streaming here; outline is returned in one go
-        outline = self.client.send(messages, stream=False, max_tokens=2048)
+        outline = self.client.send(messages, stream=False, agent_name=self.__class__.__name__, max_tokens=2048)
         return outline

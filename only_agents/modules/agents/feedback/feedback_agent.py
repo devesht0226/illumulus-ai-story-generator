@@ -24,7 +24,7 @@ class FeedbackAgent:
             {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": user_content}
         ]
-        feedback = self.client.send(messages, stream=False)
+        feedback = self.client.send(messages, stream=False, agent_name=self.__class__.__name__)
         return feedback
 
     def get_human_feedback(self) -> str:

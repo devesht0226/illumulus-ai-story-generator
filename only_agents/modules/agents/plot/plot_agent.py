@@ -25,5 +25,5 @@ class PlotAgent:
             {"role": "user", "content": user_content}
         ]
         # Returning full story in one response
-        story = self.client.send(messages, stream=False)
+        story = self.client.send(messages, stream=False, agent_name=self.__class__.__name__)
         return story
