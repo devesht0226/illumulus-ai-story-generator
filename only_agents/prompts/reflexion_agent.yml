@@ -19,14 +19,14 @@ evaluation: |
   Story:
   {story}
 
-revision: |
-  The story received the following feedback and score:
+#revision: |
+  #The story received the following feedback and score:
 
-  Feedback:
-  {feedback}
+  #Feedback:
+  #{feedback}
 
-  Please rewrite the story to address the feedback above. Maintain all previous formatting instructions:
-  - Keep story between 300–350 words
-  - Wrap story in <story></story> tags
-  - Add <words></words> after each sentence
-  - Do not include meta-commentary
+  #Please rewrite the story to address the feedback above. Maintain all previous formatting instructions:
+  #- Keep story between 300–350 words
+  #- Wrap story in <story></story> tags
+  #- Add <words></words> after each sentence
+  #- Do not include meta-commentary

@@ -1,6 +1,7 @@
 import re
 from modules.clients.llm_client import LLMClient
 from modules.agents.reflexion.prompts import load_reflexion_prompts
+from modules.agents.revision.revision_agent import RevisionAgent
 
 
 def parse_score(feedback: str) -> int | None:
@@ -22,12 +23,16 @@ def parse_score(feedback: str) -> int | None:
 
 class ReflexionAgent:
     """
-    Agent that evaluates a story and regenerates it in a loop until quality improves or max retries hit.
+    Agent that evaluates a story and regenerates it using the RevisionAgent
+    until quality improves or max retries are hit.
     """
     def __init__(self, client: LLMClient = None, max_retries: int = 2):
         self.client = client or LLMClient()
         self.max_retries = max_retries
-        self.system_prompt, self.eval_template, self.revision_template = load_reflexion_prompts()
+        self.system_prompt, self.eval_template = load_reflexion_prompts()
+
+        # Initialize RevisionAgent (can reuse same client)
+        self.revision_agent = RevisionAgent(client=self.client)
 
     def improve_story(self, story: str) -> str:
         """
@@ -59,15 +64,12 @@ class ReflexionAgent:
                 best_score = score
                 best_story = current_story
 
-            # Regenerate story based on feedback
-            regen_prompt = self.revision_template.format(story=current_story, feedback=feedback_response)
-            regen_messages = [
-                {"role": "system", "content": self.system_prompt},
-                {"role": "user", "content": regen_prompt}
-            ]
-            current_story = self.client.send(regen_messages, stream=False)
+            # Use RevisionAgent to regenerate story based on feedback
+            current_story = self.revision_agent.revise_story(
+                story=current_story,
+                feedback=feedback_response
+            )
 
         print(f"\n🏁 Best Score: {best_score}")
-        
-        return best_story
 
+        return best_story

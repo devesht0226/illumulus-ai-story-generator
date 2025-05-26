@@ -19,6 +19,6 @@ def load_reflexion_prompts():
 
     system_prompt = data.get('system', '')
     evaluation_template = data.get('evaluation', '')
-    revision_template = data.get('revision', '')
+    #revision_template = data.get('revision', '')
 
-    return system_prompt, evaluation_template, revision_template
+    return system_prompt, evaluation_template, #revision_template
