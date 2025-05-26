@@ -109,4 +109,4 @@ Desktop.ini
 /.gradio/
 
 # User-specific (from original file)
-only_agents/logs/*.log
+*.log
