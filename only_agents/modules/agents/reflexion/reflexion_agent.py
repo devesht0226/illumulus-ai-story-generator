@@ -31,14 +31,17 @@ class ReflexionAgent:
 
     def improve_story(self, story: str) -> str:
         """
-        Evaluate and optionally regenerate story. Runs for `max_retries` rounds or until score is high enough.
-        Returns improved story.
+        Evaluate and regenerate the story for a fixed number of retries.
+        Keeps track of and returns the version with the highest score.
         """
         current_story = story
-        for attempt in range(1, self.max_retries + 1):
+        best_story = story
+        best_score = -1  # Start with invalid score
+
+        for attempt in range(1, self.max_retries + 2):
             print(f"\n🔁 Reflexion Round {attempt}")
 
-            # Format evaluation prompt with current story
+            # Evaluate current story
             eval_prompt = self.eval_template.format(story=current_story)
             messages = [
                 {"role": "system", "content": self.system_prompt},
@@ -47,13 +50,14 @@ class ReflexionAgent:
             feedback_response = self.client.send(messages, stream=False)
             print(f"\n📋 Evaluation Feedback:\n{feedback_response}")
 
-            # Parse score from feedback
+            # Parse score
             score = parse_score(feedback_response)
-            if score is not None and score >= 9:
-                print("✅ Score is high, keeping current version.")
-                break
-            else:
-                print(f"⚠️  Could not parse score or score too low (score={score}). Proceeding to regenerate.")
+            print(f"📝 Parsed Score: {score}")
+
+            # Update best story if this one scored higher
+            if score is not None and score > best_score:
+                best_score = score
+                best_story = current_story
 
             # Regenerate story based on feedback
             regen_prompt = self.revision_template.format(story=current_story, feedback=feedback_response)
@@ -63,4 +67,7 @@ class ReflexionAgent:
             ]
             current_story = self.client.send(regen_messages, stream=False)
 
-        return current_story
+        print(f"\n🏁 Best Score: {best_score}")
+        
+        return best_story
+

@@ -15,6 +15,13 @@ if project_root not in sys.path:
     sys.path.insert(0, project_root)
 
 # ———————————————————————
+# Logging setup
+# ———————————————————————
+from modules.utils.log_config import setup_logging, get_logger
+setup_logging()
+logger = get_logger(__name__)
+
+# ———————————————————————
 # Imports
 # ———————————————————————
 from modules.clients.llm_client import LLMClient
@@ -118,6 +125,11 @@ def main():
     print("\n LLM Feedback:\n")
     print(llm_feedback)
 
+    logger.info({
+        "event": "LLM_FEEDBACK_RECEIVED",
+        "feedback": llm_feedback[:1000]  # optionally truncate for size
+    })
+
     # 7) Human Feedback
     print("\n  Enter your own feedback (type ‘END’ on its own line to finish):")
     human_lines = []
@@ -129,6 +141,12 @@ def main():
     human_feedback = "\n".join(human_lines)
     combined = f"LLM Feedback:\n{llm_feedback}\n\nHuman Feedback:\n{human_feedback}"
     combined = prompt_edit("🛠 Combined Feedback (edit before revision):", combined)
+
+    logger.info({
+        "event": "HUMAN_FEEDBACK_RECEIVED",
+        "raw_feedback": human_feedback[:1000],
+        "combined_feedback": combined[:2000]
+    })
 
     # 8) Revision
     print("\n[7] Revising Draft…")

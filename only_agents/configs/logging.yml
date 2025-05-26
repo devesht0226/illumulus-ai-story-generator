@@ -1,0 +1,32 @@
+version: 1
+disable_existing_loggers: False
+
+formatters:
+  json:
+    format: '{"time": "%(asctime)s", "level": "%(levelname)s", "logger": "%(name)s", "message": %(message)s}'
+    class: pythonjsonlogger.jsonlogger.JsonFormatter
+
+handlers:
+  console:
+    class: logging.StreamHandler
+    formatter: json
+    level: DEBUG
+
+  file:
+    class: logging.handlers.TimedRotatingFileHandler
+    formatter: json
+    filename: logs/app.log
+    when: midnight
+    backupCount: 30
+    encoding: utf8
+    level: DEBUG
+
+loggers:
+  app:
+    level: DEBUG
+    handlers: [console, file]
+    propagate: False
+
+root:
+  level: INFO
+  handlers: [console, file]

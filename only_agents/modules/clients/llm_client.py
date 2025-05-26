@@ -4,13 +4,16 @@ import os
 import json
 import requests
 import yaml
+import time
+import psutil
 
 from dotenv import load_dotenv
 from requests.exceptions import JSONDecodeError
+from modules.utils.log_config import get_logger
 
 # Load .env into os.environ (so env vars override YAML)
 load_dotenv()
-
+logger = get_logger(__name__)
 
 class LLMClient:
     """
@@ -69,6 +72,7 @@ class LLMClient:
         top_p: float = None,
         frequency_penalty: float = None,
         presence_penalty: float = None,
+        agent_name: str = "default_agent",
         **extra_kwargs
     ) -> str:
         """
@@ -102,52 +106,84 @@ class LLMClient:
         # Include any additional kwargs (e.g., stop sequences)
         payload.update(extra_kwargs)
 
+        start_time = time.time()
         headers = {"Content-Type": "application/json"}
-        response = requests.post(
-            self.api_url,
-            json=payload,
-            headers=headers,
-            stream=use_stream,
-            timeout=self.timeout,
-        )
-        response.raise_for_status()
+        payload_size = len(json.dumps(payload))
+        response_size = 0
 
-        if use_stream:
-            return self._stream_response(response)
-
-        # Non-streaming: try single JSON parse
         try:
-            data = response.json()
-            return self._extract_content(data)
-        except JSONDecodeError:
-            # Fallback: handle NDJSON lines
-            full_content = []
-            for line in response.iter_lines(decode_unicode=True):
-                if not line:
-                    continue
-                try:
-                    chunk = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
+            logger.info({
+                "event": "LLM_REQUEST",
+                "agent": agent_name,
+                "model": self.model,
+                "payload_size_bytes": payload_size,
+                "prompt_preview": messages[-1]["content"][:200]
+            })
 
-                # Extract content
-                content = None
-                if "message" in chunk and isinstance(chunk["message"], dict):
-                    content = chunk["message"].get("content")
-                elif "choices" in chunk:
+            response = requests.post(
+                self.api_url,
+                json=payload,
+                headers=headers,
+                stream=use_stream,
+                timeout=self.timeout,
+            )
+            response.raise_for_status()
+            duration = time.time() - start_time
+
+            response_size = len(response.content or b"")
+
+            logger.info({
+                "event": "LLM_RESPONSE",
+                "agent": agent_name,
+                "model": self.model,
+                "duration_seconds": duration,
+                "response_size_bytes": response_size,
+                "cpu_percent": psutil.cpu_percent(),
+                "memory_percent": psutil.virtual_memory().percent
+            })
+            if use_stream:
+                return self._stream_response(response)
+
+            # Non-streaming: try single JSON parse
+            try:
+                data = response.json()
+                return self._extract_content(data)
+            except JSONDecodeError:
+                # Fallback: handle NDJSON lines
+                full_content = []
+                for line in response.iter_lines(decode_unicode=True):
+                    if not line:
+                        continue
                     try:
-                        content = chunk["choices"][0]["message"]["content"]
-                    except (KeyError, IndexError):
-                        content = None
+                        chunk = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
 
-                if content:
-                    full_content.append(content)
-            return "".join(full_content).strip()
+                    # Extract content
+                    content = None
+                    if "message" in chunk and isinstance(chunk["message"], dict):
+                        content = chunk["message"].get("content")
+                    elif "choices" in chunk:
+                        try:
+                            content = chunk["choices"][0]["message"]["content"]
+                        except (KeyError, IndexError):
+                            content = None
+
+                    if content:
+                        full_content.append(content)
+                return "".join(full_content).strip()    
+
+        except Exception as e:
+            logger.error({
+                "event": "LLM_ERROR",
+                "agent": agent_name,
+                "error": str(e),
+                "duration_seconds": time.time() - start_time
+            })
+            raise
 
     def _stream_response(self, response) -> str:
-        """
-        Internal: iterate over response.iter_lines(), parse JSON chunks, print and accumulate.
-        """
+
         full_content = []
         for line in response.iter_lines(decode_unicode=True):
             if not line:
@@ -167,15 +203,12 @@ class LLMClient:
         return "".join(full_content).strip()
 
     def _extract_content(self, data: dict) -> str:
-        """
-        Extract content from a parsed JSON response dict.
-        Supports both 'message' and 'choices' formats.
-        """
+
         if "message" in data and isinstance(data["message"], dict):
             content = data["message"].get("content")
             if content is not None:
                 return content.strip()
-
+            
         if "choices" in data:
             try:
                 return data["choices"][0]["message"]["content"].strip()
@@ -183,3 +216,4 @@ class LLMClient:
                 pass
 
         raise ValueError(f"Unexpected response format: {json.dumps(data)}")
+    

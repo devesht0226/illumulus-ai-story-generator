@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 import os
 import sys
-from dotenv import load_dotenv
 import tempfile
 import subprocess
 import json
 import csv
+from dotenv import load_dotenv
 
 # ———————————————————————
 # Load .env and fix import path
@@ -14,6 +14,13 @@ load_dotenv()
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
+
+# ———————————————————————
+# Logging setup
+# ———————————————————————
+from modules.utils.log_config import setup_logging, get_logger
+setup_logging()
+logger = get_logger(__name__)
 
 # ———————————————————————
 # Imports
@@ -121,6 +128,11 @@ def main():
     print("\n LLM Feedback:\n")
     print(llm_feedback)
 
+    logger.info({
+        "event": "LLM_FEEDBACK_RECEIVED",
+        "feedback": llm_feedback[:1000]  # optionally truncate for size
+    })
+
     # 7) Human Feedback
     print("\n  Enter your own feedback (type ‘END’ on its own line to finish):")
     human_lines = []
@@ -132,6 +144,12 @@ def main():
     human_feedback = "\n".join(human_lines)
     combined = f"LLM Feedback:\n{llm_feedback}\n\nHuman Feedback:\n{human_feedback}"
     combined = prompt_edit("🛠 Combined Feedback (edit before revision):", combined)
+    
+    logger.info({
+        "event": "HUMAN_FEEDBACK_RECEIVED",
+        "raw_feedback": human_feedback[:1000],
+        "combined_feedback": combined[:2000]
+    })
 
     # 8) Revision
     print("\n[7] Revising Draft…")
@@ -156,7 +174,6 @@ def main():
     with open("final_story.json", "w") as f:
         json.dump({"story": revised}, f, indent=4)
     print("\n Final story saved to final_story.json")
-
 
 
 if __name__ == "__main__":
