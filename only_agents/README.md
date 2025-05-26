@@ -39,7 +39,7 @@ A modular, agent-based pipeline for interactive story generation with human–LL
 ##  Features
 
 - **Modular Agents**  
-  - Outline → Background → Persona → Plot → Feedback → Revision → Synthesis → Verification  
+  - Outline → Background → Persona → → Synthesis → Plot → Feedback → Revision → Reflexion → Verification  
   - Each agent in its own package, with separate prompt templates (YAML).
 
 - **Human-in-the-Loop**  
