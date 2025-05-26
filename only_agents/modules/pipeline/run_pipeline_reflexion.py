@@ -176,6 +176,36 @@ def main():
     print("\n Final story saved to final_story.json")
 
 
+    # Save story to CSV
+    csv_file = "generated_stories.csv"
+    fieldnames = ["Story Number", "Story"]
+
+    try:
+        # Check if file exists and determine next story number
+        if not os.path.isfile(csv_file):
+            next_story_num = 1
+            with open(csv_file, mode='w', newline='', encoding='utf-8') as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames, quoting=csv.QUOTE_ALL)
+                writer.writeheader()
+        else:
+            with open(csv_file, mode='r', newline='', encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                existing_rows = list(reader)
+                next_story_num = len(existing_rows) + 1
+
+        # Append new story
+        with open(csv_file, mode='a', newline='', encoding='utf-8') as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames, quoting=csv.QUOTE_ALL)
+            writer.writerow({
+                "Story Number": f"Story {next_story_num}",
+                "Story": revised
+            })
+        print(f" ✅ Story {next_story_num} saved to {csv_file}")
+
+    except Exception as e:
+        print(f"❌ Error saving story to CSV: {e}")
+
+
 if __name__ == "__main__":
     try:
         main()
