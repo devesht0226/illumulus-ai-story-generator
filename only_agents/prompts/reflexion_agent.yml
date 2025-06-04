@@ -19,14 +19,28 @@ evaluation: |
   Story:
   {story}
 
-#revision: |
-  #The story received the following feedback and score:
+revision: |
+  The story below was reviewed. Please revise it based on the following combined feedback:
 
-  #Feedback:
-  #{feedback}
+  Feedback:
+  {feedback}
 
-  #Please rewrite the story to address the feedback above. Maintain all previous formatting instructions:
-  #- Keep story between 300–350 words
-  #- Wrap story in <story></story> tags
-  #- Add <words></words> after each sentence
-  #- Do not include meta-commentary
+  Story:
+  {story}
+
+  Rewrite instructions:
+  - Story length must be 300–350 words
+  - Wrap the story in <story></story> tags
+  - Add <words></words> tag after each sentence
+  - Maintain author tone and improve clarity and flow
+  - Do not include any other commentary or headings
+
+feedback: |
+  Story Draft:
+  {story}
+
+  Please critique the above story:
+  - Evaluate tone, clarity, and structure
+  - Provide a score between 1 and 10 in the format: "Score: X/10"
+  - Suggest 3–5 ways to improve it
+  - Be specific and constructive

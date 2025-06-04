@@ -1,21 +1,15 @@
 import re
 from modules.clients.llm_client import LLMClient
 from modules.agents.reflexion.prompts import load_reflexion_prompts
-from modules.agents.revision.revision_agent import RevisionAgent  # ⬅ Import RevisionAgent
 
 
-def parse_score(feedback: str) -> int | None:
+def parse_score(feedback: str) -> float | None:
     """
-    Extract the score from feedback text.
-
-    Expects feedback to contain a line like 'Score: X/10'.
-
-    Returns:
-        int score between 0-10, or None if parsing fails.
+    Extract the score from feedback text, formatted as 'Score: X/10'.
     """
-    match = re.search(r'Score:\s*(\d{1,2})/10', feedback, re.IGNORECASE)
+    match = re.search(r'Score:\s*(\d{1,2}(?:\.\d+)?)/10', feedback, re.IGNORECASE)
     if match:
-        score = int(match.group(1))
+        score = float(match.group(1))
         if 0 <= score <= 10:
             return score
     return None
@@ -23,57 +17,89 @@ def parse_score(feedback: str) -> int | None:
 
 class ReflexionAgent:
     """
-    Agent that evaluates a story and regenerates it using the RevisionAgent
-    until quality improves or max retries are hit.
+    Agent that evaluates and improves a story using LLM and human feedback,
+    repeating the process until the story scores ≥ 9 or retry limit is reached.
     """
     def __init__(self, client: LLMClient = None, max_retries: int = 2):
         self.client = client or LLMClient()
         self.max_retries = max_retries
-        self.system_prompt, self.eval_template = load_reflexion_prompts()
+        self.system_prompt, self.eval_template, self.revision_template, self.feedback_prompt = load_reflexion_prompts()
 
-        # Initialize RevisionAgent (can reuse same client)
-        self.revision_agent = RevisionAgent(client=self.client)
+    def get_llm_feedback(self, story: str) -> str:
+        """
+        Get LLM-generated feedback using the feedback prompt.
+        """
+        user_content = self.feedback_prompt.format(story=story)
+        messages = [
+            {"role": "system", "content": "You are a helpful story critique assistant."},
+            {"role": "user", "content": user_content}
+        ]
+        return self.client.send(messages, stream=False, agent_name="LLMFeedback")
 
-    def improve_story(self, story: str) -> str:
+    def get_human_feedback(self) -> str:
         """
-        Evaluate and regenerate the story for a fixed number of retries.
-        Keeps track of and returns the version with the highest score.
+        Prompt user via CLI to enter human feedback line by line. Terminates on 'END'.
         """
+        print("\n--- Human Feedback ---")
+        lines = []
+        print("Enter your feedback. Type 'END' on a new line to finish.")
+        while True:
+            try:
+                line = input()
+            except EOFError:
+                break
+            if line.strip().upper() == 'END':
+                break
+            lines.append(line)
+        return "\n".join(lines)
+
+    def improve_story(self, story: str, human_feedback: str = None) -> str:
+        """
+        Self-reflective improvement loop using LLM + human feedback.
+        """
+        print("\n📋 Gathering feedback...")
+        llm_feedback = self.get_llm_feedback(story)
+        print(f"\n🤖 LLM Feedback:\n{llm_feedback}")
+
+        if human_feedback is None:
+            human_feedback = self.get_human_feedback()
+        print(f"\n🧑 Human Feedback:\n{human_feedback}")
+
+        combined_feedback = f"{llm_feedback}\n\n{human_feedback}"
+
         current_story = story
         best_story = story
-        best_score = -1  # Start with invalid score
+        best_score = -1
 
         for attempt in range(1, self.max_retries + 2):
             print(f"\n🔁 Reflexion Round {attempt}")
 
-            # Evaluate current story
             eval_prompt = self.eval_template.format(story=current_story)
             messages = [
                 {"role": "system", "content": self.system_prompt},
                 {"role": "user", "content": eval_prompt}
             ]
-            feedback_response = self.client.send(
-                messages,
-                stream=False,
-                agent_name=self.__class__.__name__
-            )
+            feedback_response = self.client.send(messages, stream=False, agent_name="ReflexionEvaluator")
             print(f"\n📋 Evaluation Feedback:\n{feedback_response}")
 
-            # Parse score
             score = parse_score(feedback_response)
             print(f"📝 Parsed Score: {score}")
 
-            # Update best story if this one scored higher
             if score is not None and score > best_score:
                 best_score = score
                 best_story = current_story
 
-            # Use RevisionAgent to regenerate story based on feedback
-            current_story = self.revision_agent.revise_story(
-                story=current_story,
-                feedback=feedback_response
-            )
+            if score is not None and score >= 9:
+                print("✅ Desired score reached (≥ 9). Stopping early.")
+                break
 
-        print(f"\n🏁 Best Score: {best_score}")
+            # Revise story using combined feedback
+            revision_prompt = self.revision_template.format(story=current_story, feedback=combined_feedback)
+            messages = [
+                {"role": "system", "content": "You are a story rewriting assistant."},
+                {"role": "user", "content": revision_prompt}
+            ]
+            current_story = self.client.send(messages, stream=False, agent_name="ReflexionRewriter")
 
+        print(f"\n🏁 Best Score Achieved: {best_score}")
         return best_story

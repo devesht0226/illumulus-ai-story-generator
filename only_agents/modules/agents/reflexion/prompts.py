@@ -4,12 +4,11 @@ import yaml
 
 def load_reflexion_prompts():
     """
-    Load the Reflexion Agent's prompts using scoring-based evaluation.
-    
-    Returns:
-        - system prompt (str)
-        - evaluation template (str)
-        - revision template (str)
+    Load prompts for reflexion agent:
+    - system: evaluation logic
+    - evaluation: how to evaluate the story
+    - revision: how to revise the story
+    - feedback: LLM feedback prompt
     """
     base_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
     prompts_path = os.path.join(base_dir, 'prompts', 'reflexion_agent.yml')
@@ -17,8 +16,9 @@ def load_reflexion_prompts():
     with open(prompts_path, 'r') as f:
         data = yaml.safe_load(f)
 
-    system_prompt = data.get('system', '')
-    evaluation_template = data.get('evaluation', '')
-    #revision_template = data.get('revision', '')
-
-    return system_prompt, evaluation_template, #revision_template
+    return (
+        data.get('system', ''),
+        data.get('evaluation', ''),
+        data.get('revision', ''),
+        data.get('feedback', '')
+    )
