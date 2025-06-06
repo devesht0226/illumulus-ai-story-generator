@@ -29,9 +29,10 @@ revision: |
   {story}
 
   Rewrite instructions:
-  - Story length must be 300–350 words
+  - Story must be **exactly three paragraphs** (Act I, Act II, Act III/Climax)
+  - **Length must be 300–350 words**
   - Wrap the story in <story></story> tags
-  - Add <words></words> tag after each sentence
+  - **Do not include any <words> tags or "(X words)" counters**
   - Maintain author tone and improve clarity and flow
   - Do not include any other commentary or headings
 
