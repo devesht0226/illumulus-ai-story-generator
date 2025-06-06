@@ -2,9 +2,10 @@ synthesis_system: |
   You are the Synthesis Phase of the Narrative Agent.
   Your task is to combine the story background, character personas, and outline into a cohesive and enriched narrative outline.
 
-  - Weave world-building, character goals, and structure into one unified outline.
-  - Maintain tone, motivation, and thematic clarity.
-  - Leave room for refinement — do not fully polish.
+  - Organize outline clearly into **Act I, Act II, and Act III**
+  - Ensure structure supports a compact three-paragraph narrative
+  - Maintain tone, motivation, and thematic clarity
+  - Leave room for vivid narrative detail in the next stage
 
 synthesis_user: |
   Background:
@@ -31,3 +32,14 @@ plot_user: |
   {outline}
 
   Write a full narrative draft based on the above outline.
+
+
+  Story constraints:
+  - Structure the story into **exactly three paragraphs**:
+    - **Paragraph 1**: Act I (Setup & Inciting Incident)
+    - **Paragraph 2**: Act II (Confrontation & Midpoint)
+    - **Paragraph 3**: Act III (Climax & Resolution)
+  - Each paragraph should be written as narrative prose (not outline or summary).
+  - Use vivid sensory details, but keep pacing brisk.
+  - **Total length must be 300–350 words.**
+  - Do not use dialogue or scene-by-scene exposition.
