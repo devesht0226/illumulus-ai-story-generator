@@ -61,3 +61,11 @@ python-json-logger
 psutil
 spacy
 wikipedia-api
+Flask
+Flask-Babel
+Flask-SQLAlchemy
+python-dotenv
+requests
+pydub
+ffmpeg-python
+
