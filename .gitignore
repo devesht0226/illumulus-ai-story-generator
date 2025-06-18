@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtualenv
+.env
+.venv
+env/
+venv/
+ENV/
+VENV/
+
+# OS-generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.vscode/
+analysis/extracting_stories_from_pdfs/data/
+analysis/extracting_stories_from_pdfs/notebook/
+modules/
+not_for_sharing.md
+# The following line was removed as it's unusual:
+# only_agents/.gitignore copy
+# Please verify if a file named ".gitignore copy" in "only_agents/" should indeed be ignored, or if this line is an error.
+only_agents/modules/pipeline/run_pipeline_headless.py
+only_agents/modules/pipeline/streamlit_run.py
+openvoice/
+user_interface/
+only_agents/requirements.txt
