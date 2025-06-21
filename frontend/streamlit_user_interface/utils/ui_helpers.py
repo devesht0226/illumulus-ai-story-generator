@@ -130,8 +130,8 @@ def render_story_blog_style(elements: List[Dict]):
         elif element["type"] == "image":
             # For images, we wrap the container in a div to apply the animation.
             st.markdown(f'<div class="{animation_class}">', unsafe_allow_html=True)
-            with st.container(border=True): # border=True gives it the nice blocky look
-                st.image(element["content"], use_column_width=True)
+            with st.container(border=True): # border=True gives it the nice blocky look, use_container_width fills the column
+                st.image(element["content"], use_container_width=True)
             st.markdown('</div>', unsafe_allow_html=True)
 
 def get_concatenated_story_text(elements: List[Dict]) -> str:
