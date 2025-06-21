@@ -41,11 +41,28 @@ def sidebar(tabs_list, tab_icons):
             st.rerun()
 
         if st.session_state.get("session_id"):
-            st.success(f"Active Session:\n`{st.session_state.session_id[:8]}...`")
+            # Place session info in a less prominent expander
+            with st.expander("Session Info"):
+                st.success(f"Active Session:\n`{st.session_state.session_id[:8]}...`")
         else:
             st.info("Click 'Start Building' to begin your story.")
 
         st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
+
+        # --- Quick Actions (only show if a session is active) ---
+        if st.session_state.get("session_id"):
+            st.subheader("Quick Actions")
+            if st.button("🗑️ Clear Story", key="clear_story_button", help="Reset all story elements but keep the current session.", use_container_width=True):
+                # Reset only the story-related parts of the session state
+                st.session_state.builder_elements = {}
+                st.session_state.story_scenes = []
+                st.session_state.story = ""
+                st.session_state.suggested_text_prompt = ""
+                st.session_state.suggested_image_prompt = ""
+                st.session_state.comic_layouts = []
+                st.session_state.current_tab = "Builder" # Go to builder after clearing
+                st.rerun()
+            st.markdown('<div style="margin-top: 20px;"></div>', unsafe_allow_html=True) # Spacer
 
         # --- Navigation ---
         # Using streamlit-option-menu for enhanced navigation

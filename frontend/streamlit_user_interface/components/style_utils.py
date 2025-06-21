@@ -569,33 +569,51 @@ def _get_secondary_action_button_css() -> str:
 
 def _get_builder_summary_css(secondary_color: str) -> str:
     """Generates CSS for the builder summary panel."""
-    border_color = _darken_color(secondary_color, 0.3)
-    # Use a very light, almost white version of the secondary color for the background
-    bg_color = '#FFFBEA' # A very light yellow
+    border_color = _darken_color(secondary_color, 0.2)
+    bg_color = '#FDF5E6' # Parchment/Old Lace color
+    clip_color = '#555555' # Dark gray for the clip
     return f"""
     .builder-summary-container {{
         background-color: {bg_color};
-        border: 2px solid {border_color};
+        border: 1px solid #D3CBB8; /* A soft brown border */
         border-radius: 10px;
-        padding: 1rem 1.5rem 1.5rem 1.5rem;
+        padding: 2.5rem 1.5rem 1.5rem 1.5rem; /* More padding at the top for the clip */
         position: sticky; /* Make it stick on scroll */
         top: 60px; /* Adjust based on header height */
+        box-shadow: 3px 3px 10px rgba(0,0,0,0.1);
+    }}
+    /* The 'clip' holding the blueprint */
+    .builder-summary-container::before {{
+        content: '';
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 20px;
+        background-color: {clip_color};
+        border: 2px solid {_darken_color(clip_color)};
+        border-radius: 3px;
+        box-shadow: 0 2px 0 {_darken_color(clip_color)};
     }}
     .builder-summary-container h3 {{
-        border-bottom: 2px solid {border_color};
+        border-bottom: 2px dashed #BBAA99; /* Dashed line like a perforation */
         padding-bottom: 0.5rem;
         margin-bottom: 0.5rem;
-        color: #1B1B1B;
+        color: #4A4A4A; /* Darker text */
     }}
     /* Override default expander styles just for this container */
     .builder-summary-container div[data-testid="stExpander"] {{
-        border: 1px solid {_darken_color(secondary_color, 0.2)};
-        background-color: #FFFFFF;
-        border-radius: 4px;
+        border: none;
+        background-color: transparent;
         box-shadow: none;
+        margin-top: 5px;
     }}
     .builder-summary-container div[data-testid="stExpander"] p {{
         font-size: 0.9rem;
+        background-color: rgba(255, 255, 255, 0.4);
+        padding: 0.5rem;
+        border-radius: 4px;
     }}
     """
 
@@ -665,21 +683,46 @@ def _get_welcome_page_css() -> str:
     }
     """
 
-def _get_app_background_css(bg_color: str) -> str:
+def _get_danger_button_css() -> str:
+    """Generates CSS for destructive action buttons like 'Clear Story'."""
+    # A more urgent, darker red for danger actions
+    button_color = "#C91A0B"
+    shadow_color = _darken_color(button_color, 0.4)
+    return f"""
+    /* Target the clear story button specifically by its key */
+    div[data-testid="stButton-clear_story_button"] > button {{
+        background-color: {button_color};
+        color: white;
+        border: 2px solid {shadow_color};
+        box-shadow: 0 2px 0 {shadow_color};
+    }}
+    div[data-testid="stButton-clear_story_button"] > button:hover {{
+        background-color: {_darken_color(button_color, 0.1)};
+        box-shadow: 0 1px 0 {shadow_color};
+        transform: translateY(1px);
+        color: white;
+    }}
+    """
+
+def _get_app_background_css() -> str:
     """Generates CSS for app-wide background textures."""
     # A very subtle noise texture for the sidebar to give it a 'plastic' feel
     # The SVG is a tiny, repeating noise pattern, base64 encoded.
-    noise_svg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCI+PGZpbHRlciBpZD0iYSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9Ii42IiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2EpIiBvcGFjaXR5PSIwLjA1Ii8+PC9zdmc+"
+    # Opacity increased to 0.1 for a more noticeable texture.
+    noise_svg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCI+PGZpbHRlciBpZD0iYSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9Ii42IiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2EpIiBvcGFjaXR5PSIwLjEiLz48L3N2Zz4="
+    # A more distinct gray for the background to ensure studs are visible.
+    bg_color = "#E5E5E5"
     
     return f"""
     /* Main app background with stud pattern */
     [data-testid="stAppViewContainer"] > .main {{
         background-color: {bg_color};
         background-image:
-            radial-gradient(rgba(0,0,0,0.08) 15%, transparent 16%), /* Made dots more visible */
-            radial-gradient(rgba(0,0,0,0.08) 15%, transparent 16%);
-        background-size: 20px 20px; /* Slightly larger studs */
+            radial-gradient(rgba(0,0,0,0.12) 15%, transparent 16%), /* Made dots more visible */
+            radial-gradient(rgba(0,0,0,0.12) 15%, transparent 16%);
+        background-size: 20px 20px;
         background-position: 0 0, 10px 10px;
+        box-shadow: inset 0 0 80px rgba(0,0,0,0.08); /* Add a subtle inner vignette for depth */
     }}
     /* Sidebar with a subtle plastic texture, applied directly */
     [data-testid="stSidebar"] > div:first-child {{
@@ -792,7 +835,7 @@ def load_global_styles():
 
     all_css = f"""
     <style>
-        {_get_app_background_css(input_bg_color)}
+        {_get_app_background_css()}
         {_get_font_css()}
         {_get_lego_button_css(primary_color)}
         {_get_expander_css(secondary_color)}
@@ -814,6 +857,7 @@ def load_global_styles():
         {_get_secondary_action_button_css()}
         {_get_builder_summary_css(secondary_color)}
         {_get_welcome_page_css()}
+        {_get_danger_button_css()}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)
