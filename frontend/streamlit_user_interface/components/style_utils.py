@@ -1,0 +1,301 @@
+import streamlit as st
+import base64
+from pathlib import Path
+
+def _darken_color(hex_color: str, amount: float = 0.25) -> str:
+    """Darkens a hex color by a given amount. Robust against different hex formats."""
+    hex_color = hex_color.lstrip('#')
+    if len(hex_color) == 3:
+        hex_color = "".join([c*2 for c in hex_color])
+    
+    if len(hex_color) != 6:
+        return "#555555" # Fallback for invalid hex
+
+    try:
+        rgb = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+        darker_rgb = tuple(max(0, int(c * (1 - amount))) for c in rgb)
+        return f"#{darker_rgb[0]:02x}{darker_rgb[1]:02x}{darker_rgb[2]:02x}"
+    except ValueError:
+        return "#555555" # Fallback for invalid hex
+
+def _get_lego_button_css(primary_color: str) -> str:
+    """Generates CSS to make the primary sidebar button look like a Lego brick."""
+    shadow_color = _darken_color(primary_color)
+    return f"""
+    /* Target the first button in the sidebar for the "Lego brick" style */
+    div[data-testid="stSidebar"] .stButton:first-of-type > button {{
+        background-color: {primary_color};
+        color: white;
+        border: 2px solid {shadow_color};
+        border-radius: 5px;
+        padding: 10px 0px;
+        font-weight: bold;
+        box-shadow: 0 4px 0 {shadow_color};
+        transition: all 0.1s ease-in-out;
+        width: 100%;
+    }}
+    div[data-testid="stSidebar"] .stButton:first-of-type > button:hover {{
+        box-shadow: 0 2px 0 {shadow_color};
+        transform: translateY(2px);
+    }}
+    """
+
+def _get_expander_css(secondary_color: str) -> str:
+    """Generates CSS to style st.expander components like Lego bricks."""
+    shadow_color = _darken_color(secondary_color, 0.35)
+    return f"""
+    /* Style for all expanders in the app */
+    div[data-testid="stExpander"] {{
+        border: none !important;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        border-radius: 5px;
+    }}
+    div[data-testid="stExpander"] > details {{
+        border-radius: 5px;
+    }}
+    div[data-testid="stExpander"] > details > summary {{
+        background-color: {secondary_color};
+        color: #1B1B1B; /* Dark text for yellow background */
+        border: 2px solid {shadow_color};
+        border-radius: 5px;
+        font-weight: bold;
+    }}
+    div[data-testid="stExpander"] > details > summary:hover {{
+        background-color: {_darken_color(secondary_color, 0.1)};
+    }}
+    div[data-testid="stExpander"] > details > summary::after {{
+        color: #1B1B1B; /* Make dropdown arrow dark */
+    }}
+    """
+
+def _get_slider_css(primary_color: str) -> str:
+    """Generates CSS to style st.slider to look like Lego bricks."""
+    shadow_color = _darken_color(primary_color, 0.3)
+    return f"""
+    /* Style for all sliders */
+    div[data-testid="stSlider"] div[role="slider"] {{
+        background-color: {primary_color};
+        border: 2px solid {shadow_color};
+        box-shadow: inset 1px 1px 2px rgba(0,0,0,0.25);
+        border-radius: 50%; /* Make the handle a stud */
+        width: 20px; /* Stud size */
+        height: 20px; /* Stud size */
+    }}
+    div[data-testid="stSlider"] div[role="slider"]:hover {{
+        background-color: {_darken_color(primary_color, 0.1)};
+    }}
+    /* Slider track */
+    div[data-testid="stSlider"] > div > div:nth-child(2) > div {{
+        background: linear-gradient(to right, {primary_color} var(--value), #E0E0E0 var(--value));
+    }}
+    """
+
+def _get_tabs_css(secondary_color: str) -> str:
+    """Generates CSS to style st.tabs to look like Lego bricks."""
+    shadow_color = _darken_color(secondary_color, 0.35)
+    hover_color = _darken_color(secondary_color, 0.1)
+    return f"""
+    /* Style for all tabs */
+    div[data-testid="stTabs"] > div[role="tablist"] {{
+        border-bottom: 2px solid {shadow_color};
+        gap: 5px;
+    }}
+    div[data-testid="stTabs"] button[role="tab"] {{
+        background-color: #F0F2F6; /* Light gray for inactive tabs */
+        border: 2px solid #D0D0D0;
+        border-bottom: none;
+        border-radius: 5px 5px 0 0;
+        transition: all 0.1s ease-in-out;
+        padding: 10px 15px;
+    }}
+    div[data-testid="stTabs"] button[role="tab"]:hover {{
+        background-color: {hover_color};
+        color: #1B1B1B;
+    }}
+    div[data-testid="stTabs"] button[aria-selected="true"] {{
+        background-color: {secondary_color};
+        color: #1B1B1B;
+        border: 2px solid {shadow_color};
+        border-bottom: 2px solid {secondary_color}; /* Connects with content area */
+    }}
+    """
+    
+def _get_text_input_css(input_bg_color: str) -> str:
+    """Generates CSS to style text inputs like Lego base plates."""
+    return f"""
+    /* Style for all text inputs and text areas */
+    div[data-testid="stTextInput"] > div > div > input,
+    div[data-testid="stTextArea"] > div > div > textarea {{
+        background-color: {input_bg_color};
+        border: 2px solid {_darken_color(input_bg_color, 0.2)};
+        border-radius: 5px;
+    }}
+    """
+    
+def _get_separator_css() -> str:
+    """Generates CSS for a separator that looks like Lego studs."""
+    return """
+    .lego-separator {
+        width: 100%;
+        display: flex;
+        justify-content: space-around;
+        padding: 5px 0;
+        margin: 20px 0 20px 0;
+    }
+    .lego-stud {
+        width: 12px;
+        height: 12px;
+        background-color: #E0E0E0; /* Light gray for studs */
+        border-radius: 50%;
+        box-shadow: inset 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    """
+
+def _get_story_block_css() -> str:
+    """Enhances the styling of bordered containers to look more like Lego bricks."""
+    return """
+    /* Target the bordered container Streamlit creates to add a 3D effect */
+    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: box-shadow 0.2s ease-in-out;
+    }
+    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    """
+
+def _get_font_css() -> str:
+    """
+    Generates CSS to import and apply a custom font.
+    NOTE: The user must place the font file in 'static/Legothick.ttf'
+    relative to the main app.py file.
+    """
+    return """
+    @font-face {
+        font-family: 'Legothick';
+        src: url('static/Legothick.ttf') format('truetype');
+    }
+    h1, h2, h3, .stButton > button, div[data-testid="stExpander"] > details > summary {
+        font-family: 'Legothick', sans-serif !important;
+    }
+    """
+
+def _encode_audio(audio_path: str) -> str:
+    """Loads an audio file and returns it as a base64 encoded data URI."""
+    try:
+        path = Path(audio_path)
+        # Determine mime type from file extension (e.g., 'mp3', 'wav')
+        mime_type = f"audio/{path.suffix.lstrip('.')}"
+        with open(path, "rb") as f:
+            data = base64.b64encode(f.read()).decode("utf-8")
+        return f"data:{mime_type};base64,{data}"
+    except (FileNotFoundError, OSError):
+        # Don't raise an error, just return empty so we can have a fallback.
+        return ""
+
+def _get_button_sound_html() -> str:
+    """
+    Generates HTML with embedded JS to play sounds on button clicks.
+    Audio files are loaded from 'assets/sound/'.
+    """
+    click_sound_path = "assets/sound/lego_click.mp3"
+    undo_sound_path = "assets/sound/lego_undo.mp3"
+
+    click_sound_data_uri = _encode_audio(click_sound_path)
+    undo_sound_data_uri = _encode_audio(undo_sound_path)
+
+    # Only inject script if at least one sound is available
+    if not click_sound_data_uri and not undo_sound_data_uri:
+        return ""
+
+    # Create audio elements
+    audio_elements = ""
+    if click_sound_data_uri:
+        audio_elements += f'<audio id="lego-click-sound" src="{click_sound_data_uri}" preload="auto"></audio>'
+    if undo_sound_data_uri:
+        audio_elements += f'<audio id="lego-undo-sound" src="{undo_sound_data_uri}" preload="auto"></audio>'
+
+    return f"""
+    {audio_elements}
+    <script>
+        function addClickSoundToButtons() {{
+            const buttons = parent.document.querySelectorAll(".stButton > button");
+            const undoButtonText = "↩️ Undo Last Build";
+
+            buttons.forEach(button => {{
+                if (!button.dataset.soundAdded) {{
+                    button.addEventListener("click", () => {{
+                        let sound;
+                        if (button.innerText.includes(undoButtonText) && document.getElementById("lego-undo-sound")) {{
+                            sound = document.getElementById("lego-undo-sound");
+                        }} else if (document.getElementById("lego-click-sound")) {{
+                            sound = document.getElementById("lego-click-sound");
+                        }}
+
+                        if (sound) {{
+                            sound.currentTime = 0;
+                            sound.play().catch(e => console.error("Error playing sound:", e));
+                        }}
+                    }});
+                    button.dataset.soundAdded = "true";
+                }}
+            }});
+        }}
+        // Initial run and subsequent runs via MutationObserver for robustness in Streamlit
+        const observer = new MutationObserver(() => addClickSoundToButtons());
+        observer.observe(parent.document.body, {{ childList: true, subtree: true }});
+        addClickSoundToButtons();
+    </script>
+    """
+
+def get_lego_separator_html() -> str:
+    """Generates HTML for a separator that looks like Lego studs. Assumes CSS is loaded globally."""
+    return """
+    <div class="lego-separator">
+        <div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div>
+    </div>"""
+
+def get_option_menu_styles() -> dict:
+    """Generates the style dictionary for the streamlit-option-menu component."""
+    settings = st.session_state.get("settings", {})
+    primary_color = settings.get("primaryColor", "#E3000B")
+    return {
+        "container": {"padding": "0!important", "background-color": "transparent"},
+        "icon": {"font-size": "22px"},
+        "nav-link": {
+            "font-size": "16px",
+            "text-align": "left",
+            "margin":"5px 0",
+            "--hover-color": "#F0F2F6"
+        },
+        "nav-link-selected": {
+            "background-color": primary_color,
+            "border": f"2px solid {_darken_color(primary_color)}",
+            "border-radius": "5px",
+        },
+    }
+
+def load_global_styles():
+    """Loads and injects all custom CSS styles for the app."""
+    settings = st.session_state.get("settings", {})
+    primary_color = settings.get("primaryColor", "#E3000B")
+    secondary_color = settings.get("secondaryBackgroundColor", "#FFCF00") # Lego Yellow
+    input_bg_color = settings.get("inputBackgroundColor", "#F0F2F6") # Light Gray
+
+    all_css = f"""
+    <style>
+        {_get_font_css()}
+        {_get_lego_button_css(primary_color)}
+        {_get_expander_css(secondary_color)}
+        {_get_separator_css()}
+        {_get_text_input_css(input_bg_color)}
+        {_get_story_block_css()}
+        {_get_slider_css(primary_color)}
+        {_get_tabs_css(secondary_color)}
+    </style>
+    """
+    st.markdown(all_css, unsafe_allow_html=True)
+
+    # Inject the audio player and JS for sound effects
+    from streamlit.components.v1 import html
+    html(_get_button_sound_html(), height=0, scrolling=False)

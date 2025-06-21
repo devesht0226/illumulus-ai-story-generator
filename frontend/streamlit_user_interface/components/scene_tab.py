@@ -1,111 +1,73 @@
 # components/scene_tab.py
 
 import streamlit as st
-import config
-from utils.ui_helpers import render_story_blog_style, get_concatenated_story_text
+from llm_client import LLMClient
+from image_client import WebisImageClient
+from tts_client import CoquiTTSClient
+from utils.ui_helpers import render_story_blog_style
+from utils.scene_helpers import (
+    generate_initial_scene,
+    add_scene_text,
+    undo_last_build,
+    get_narrator_speakers,
+    can_narrate_last_scene,
+    narrate_last_scene,
+    generate_illustration,
+)
+from .style_utils import get_lego_separator_html
 
 
-def render_scene(llm, img, tts):
+def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
     st.header("🎨 Scene Creator")
 
-    if "story_elements" not in st.session_state:
-        st.session_state.story_elements = []
+    if "story_scenes" not in st.session_state: # Renamed for clarity
+        st.session_state.story_scenes = []
 
-    if not st.session_state.story_elements:
-        st.info("Generate a seed first in 'Builder'.")
+    # If builder elements are not defined, guide the user to the Builder tab.
+    if not any(st.session_state.builder_elements.values()):
+        st.info("Your story begins in the 🧱 Builder's Workshop. Go there to define your story's core elements!")
         return
 
-    st.subheader("Your Story So Far")
-    render_story_blog_style(st.session_state.story_elements)
+    # If builder elements ARE defined but no scenes exist, generate the first one automatically.
+    if not st.session_state.story_scenes:
+        generate_initial_scene(llm, st.session_state.builder_elements)
+        # The function above will st.rerun() after completion, so we stop execution here.
+        return
 
-    st.markdown("---")
-    st.subheader("Continue Your Narrative")
-
-    # TTS voice selection
-    speakers = []
-    try:
-        speakers = tts.list_speakers()
-    except Exception as e:
-        st.error(f"Could not retrieve speakers: {e}")
-
-    speaker = st.selectbox("Narrator Voice for Scene", speakers, index=0, key="scene_speaker_select") if speakers else None
-
-    continuation_prompt = st.text_area("What happens next? Or describe the scene for an illustration:", height=100)
-
-    cols = st.columns([2, 1])
+    cols = st.columns([3, 1])
     with cols[0]:
-        if st.button("✍️ Add to Story"):
-            _add_to_story(llm, continuation_prompt)
-
-        if _can_narrate_last_scene(speaker):
-            if st.button("🎤 Narrate Last Scene", key="narrate_last_scene_button"):
-                _narrate_last_scene(tts, speaker)
-
+        st.subheader("Your Story So Far")
     with cols[1]:
-        if st.button("🖼️ Generate Illustration for Last Scene"):
-            _generate_illustration(img, continuation_prompt)
+        if st.button("↩️ Undo Last Build", use_container_width=True, disabled=not st.session_state.story_scenes, help="Remove the last generated story block."):
+            undo_last_build()
 
+    render_story_blog_style(st.session_state.story_scenes)
 
-def _add_to_story(llm, prompt: str):
-    if not prompt:
-        st.warning("Please write what happens next.")
-        return
+    st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
+    st.subheader("Creator's Toolkit")
 
-    current_story = get_concatenated_story_text(st.session_state.story_elements)
-    placeholder = st.empty()
-    new_text = ""
+    tab_text, tab_image, tab_audio = st.tabs(["✍️ Write", "🖼️ Illustrate", "🎤 Narrate"])
 
-    messages = [
-        {"role": "assistant", "content": current_story},
-        {"role": "user", "content": prompt}
-    ]
+    with tab_text:
+        st.markdown("Continue the story by describing what happens next.")
+        text_prompt = st.text_area("Next scene description:", height=100, key="text_prompt_area", placeholder="e.g., The knight cautiously enters the dark cave...")
+        if st.button("🧱 Build Next Scene", key="build_next_scene_button", use_container_width=True):
+            add_scene_text(llm, text_prompt)
 
-    for chunk in llm.stream_chat(
-        messages,
-        temperature=float(config.get_setting("llm_temperature")),
-        max_tokens=config.get_setting("llm_max_tokens"),
-    ):
-        new_text += chunk
-        placeholder.markdown(new_text)
+    with tab_image:
+        st.markdown("Generate an illustration. You can describe a new scene or leave it blank to illustrate the last part of the story.")
+        image_prompt = st.text_area("Illustration prompt:", height=100, key="image_prompt_area", placeholder="e.g., A close-up of the knight's face, illuminated by a single torch.")
+        if st.button("🖼️ Illustrate Scene", key="illustrate_scene_button", use_container_width=True):
+            generate_illustration(img, image_prompt)
 
-    st.session_state.story_elements.append({"type": "text", "content": new_text})
-    st.session_state.story = get_concatenated_story_text(st.session_state.story_elements)
-    placeholder.empty()
-    st.rerun()
+    with tab_audio:
+        st.markdown("Generate audio narration for the last text scene.")
+        
+        speakers = get_narrator_speakers(tts)
+        speaker = st.selectbox("Narrator Voice", speakers, index=0, key="scene_speaker_select") if speakers else None
 
+        narration_disabled = not can_narrate_last_scene(speaker)
+        narration_help_text = "Narration is available after a new text scene is added." if narration_disabled else "Click to generate audio for the last text block."
 
-def _can_narrate_last_scene(speaker) -> bool:
-    elements = st.session_state.story_elements
-    if not elements or elements[-1]["type"] != "text":
-        return False
-    return not elements[-1].get("audio_path") and bool(speaker)
-
-
-def _narrate_last_scene(tts, speaker):
-    last_text = st.session_state.story_elements[-1]["content"]
-    session_id = st.session_state.get("session_id", "anon")
-    scene_index = len([el for el in st.session_state.story_elements if el["type"] == "text"]) - 1
-    out_path = f"scene_{scene_index}_narration_{session_id}.wav"
-    try:
-        with st.spinner(f"Narrating scene with {speaker}..."):
-            tts.synthesize_to_file(text=last_text, speaker=speaker, language="en", file_path=out_path)
-        st.session_state.story_elements[-1]["audio_path"] = out_path
-        st.rerun()
-    except Exception as e:
-        st.error(f"Error narrating scene: {e}")
-
-
-def _generate_illustration(img, prompt: str):
-    fallback_prompt = prompt
-    if not prompt and st.session_state.story_elements:
-        last = st.session_state.story_elements[-1]
-        fallback_prompt = last["content"] if last["type"] == "text" else "A scene from the story."
-
-    if not fallback_prompt:
-        st.warning("Cannot generate image without some text.")
-        return
-
-    with st.spinner("Generating illustration..."):
-        img_obj = img.generate_image(fallback_prompt)
-        st.session_state.story_elements.append({"type": "image", "content": img_obj})
-        st.rerun()
+        if st.button("🎤 Narrate Scene", key="narrate_scene_button", disabled=narration_disabled, help=narration_help_text, use_container_width=True):
+            narrate_last_scene(tts, speaker)

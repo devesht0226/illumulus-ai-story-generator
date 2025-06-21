@@ -47,21 +47,31 @@ def create_session_in_db(session_id: str):
     except sqlite3.Error as e:
         st.error(f"Database error creating session: {e}")
 
-def save_feedback_to_db(session_id: str, story_segment: str, feedback_type: str, rating: int = None, comment: str = None) -> bool:
-    """Saves feedback to the database. Returns True on success, False on failure."""
+def save_comprehensive_feedback(session_id: str, story_segment: str, ratings: dict, comment: str = None) -> bool:
+    """Saves multiple ratings and a comment in a single transaction."""
     conn = get_db_connection()
     c = conn.cursor()
     try:
-        c.execute("""
-            INSERT INTO feedback (session_id, story_segment, feedback_type, rating, comment) 
-            VALUES (?, ?, ?, ?, ?) 
-        """, (session_id, story_segment, feedback_type, rating, comment)) # rating and comment can be None
+        # Save ratings
+        for feedback_type, rating in ratings.items():
+            c.execute("""
+                INSERT INTO feedback (session_id, story_segment, feedback_type, rating, created_at) 
+                VALUES (?, ?, ?, ?, ?) 
+            """, (session_id, story_segment, feedback_type, rating, datetime.now()))
+        
+        # Save comment if provided
+        if comment:
+            c.execute("""
+                INSERT INTO feedback (session_id, story_segment, feedback_type, comment, created_at) 
+                VALUES (?, ?, ?, ?, ?) 
+            """, (session_id, story_segment, "comment", comment, datetime.now()))
+        
         conn.commit()
         return True
     except sqlite3.Error as e:
-        st.error(f"Database error saving feedback: {e}")
+        conn.rollback() # Rollback changes if any error occurs
+        st.error(f"Database error saving comprehensive feedback: {e}")
         return False
-
 
 def save_story_feedback(session_id: str, story_segment: str, comment: str) -> bool:
     try:

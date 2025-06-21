@@ -1,0 +1,139 @@
+import streamlit as st
+import config
+from .ui_helpers import get_concatenated_story_text, lego_spinner
+
+def generate_initial_scene(llm, builder_elements):
+    """Generates the first scene of the story based on builder elements."""
+    character_desc = builder_elements.get("characters", "Not defined.")
+    setting_desc = builder_elements.get("setting", "Not defined.")
+    plot_outline = builder_elements.get("plot", "Not defined.")
+    style_guide = builder_elements.get("style", "Not defined.")
+
+    prompt = f"""
+    You are a master storyteller. Write a compelling opening paragraph for a story with the following elements. This is the very beginning of the story.
+
+    - Characters: {character_desc}
+    - Setting: {setting_desc}
+    - Plot Outline: {plot_outline}
+    - Writing Style: {style_guide}
+
+    Begin the story now.
+    """
+    
+    messages = [{"role": "user", "content": prompt}]
+    
+    with lego_spinner("Assembling your story's opening scene..."):
+        new_text = ""
+        for chunk in llm.stream_chat(
+            messages,
+            temperature=float(config.get_setting("llm_temperature")),
+            max_tokens=int(config.get_setting("llm_max_tokens"))
+        ):
+            new_text += chunk
+        
+        if new_text:
+            st.session_state.story_scenes.append({"type": "text", "content": new_text})
+            st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
+            st.rerun()
+
+def construct_llm_prompt(builder_elements, current_story, user_prompt):
+    """Constructs a prompt for the LLM, including builder elements and current story context."""
+    character_desc = builder_elements.get("characters", "Not defined.")
+    setting_desc = builder_elements.get("setting", "Not defined.")
+    plot_outline = builder_elements.get("plot", "Not defined.")
+    style_guide = builder_elements.get("style", "Not defined.")
+
+    return f"""
+    Continue the story based on the following elements and the current story so far:
+
+    Characters: {character_desc}
+    Setting: {setting_desc}
+    Plot Outline: {plot_outline}
+    Writing Style: {style_guide}
+
+    Current Story:
+    {current_story}
+
+    Next Scene: {user_prompt}
+    """
+
+def add_scene_text(llm, prompt: str):
+    """Generates and adds a new text scene to the story."""
+    if not prompt:
+        st.warning("Please write what happens next.")
+        return
+
+    current_story = get_concatenated_story_text(st.session_state.story_scenes)
+    llm_prompt = construct_llm_prompt(st.session_state.builder_elements, current_story, prompt)
+    messages = [{"role": "user", "content": llm_prompt}]
+
+    placeholder = st.empty()
+    new_text = ""
+    
+    with lego_spinner("Building the next part of your story..."):
+        for chunk in llm.stream_chat(
+            messages,
+            temperature=float(config.get_setting("llm_temperature")),
+            max_tokens=int(config.get_setting("llm_max_tokens")),
+        ):
+            new_text += chunk
+            placeholder.markdown(new_text + " ▌")
+
+    placeholder.empty()
+    st.session_state.story_scenes.append({"type": "text", "content": new_text})
+    st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
+    st.rerun()
+
+def undo_last_build():
+    """Removes the last element from the story_scenes list."""
+    if st.session_state.story_scenes:
+        st.session_state.story_scenes.pop()
+        st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
+        st.rerun()
+
+@st.cache_data(show_spinner=False)
+def get_narrator_speakers(_tts_client):
+    """Fetches and caches the list of available TTS speakers."""
+    try:
+        return _tts_client.list_speakers()
+    except Exception as e:
+        st.error(f"Could not retrieve narrator voices: {e}")
+        return []
+
+def can_narrate_last_scene(speaker) -> bool:
+    """Checks if the last scene can be narrated."""
+    elements = st.session_state.story_scenes
+    if not elements or elements[-1]["type"] != "text":
+        return False
+    return not elements[-1].get("audio_path") and bool(speaker)
+
+def narrate_last_scene(tts, speaker):
+    """Generates audio for the last text scene."""
+    last_text = st.session_state.story_scenes[-1]["content"]
+    session_id = st.session_state.get("session_id", "anon")
+    scene_index = len([el for el in st.session_state.story_scenes if el["type"] == "text"]) - 1
+    out_path = f"scene_{scene_index}_narration_{session_id}.wav"
+    
+    try:
+        with lego_spinner(f"Recording narration with {speaker}'s voice...", icon="🎤"):
+            tts.synthesize_to_file(text=last_text, speaker=speaker, language="en", file_path=out_path)
+        st.session_state.story_scenes[-1]["audio_path"] = out_path
+        st.rerun()
+    except Exception as e:
+        st.error(f"Error narrating scene: {e}")
+
+def generate_illustration(img, prompt: str):
+    """Generates an illustration for a scene."""
+    fallback_prompt = prompt
+    if not prompt and st.session_state.story_scenes:
+        last = st.session_state.story_scenes[-1]
+        fallback_prompt = last["content"] if last["type"] == "text" else "A scene from the story."
+
+    if not fallback_prompt:
+        st.warning("Cannot generate image without some text.")
+        return
+
+    with lego_spinner("Painting a picture of your scene...", icon="🎨"):
+        img_obj = img.generate_image(fallback_prompt)
+        st.session_state.story_scenes.append({"type": "image", "content": img_obj})
+        st.rerun()

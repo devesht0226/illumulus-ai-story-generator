@@ -1,26 +1,62 @@
-# components/sidebar.py
-
 import streamlit as st
 import uuid
 import database
+from streamlit_option_menu import option_menu
+from .style_utils import get_lego_separator_html, get_option_menu_styles
 
+def sidebar(tabs_list, tab_icons):
+    """
+    Renders the main sidebar, including navigation and session management.
+    """
+    with st.sidebar:
+        st.title("ILLUMULS Studio")
+        st.markdown("Your creative co-pilot for digital storytelling.")
 
-def sidebar():
-    st.sidebar.title("ILLUMULS 2025")
-    st.sidebar.markdown("---")
+        st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
 
-    if st.sidebar.button("New Session"):
-        session_id = str(uuid.uuid4())
-        database.create_session_in_db(session_id)
-        st.session_state.session_id = session_id
-        st.session_state.story_elements = []
-        st.session_state.story = ""
+        # --- Session Management ---
 
-    sid = st.session_state.get("session_id")
-    if sid:
-        st.sidebar.success(f"Session: {sid[:8]}...")
-    else:
-        st.sidebar.warning("No session. Create one.")
+        if st.button("🧱 Start Building"):
+            # Generate a new unique session ID
+            session_id = str(uuid.uuid4())
+            st.session_state.session_id = session_id
 
-    st.session_state.setdefault("story_elements", [])
-    st.session_state.setdefault("story", "")
+            # Persist the new session in the database
+            database.create_session_in_db(session_id)
+
+            # Reset story-related state for a fresh start
+            st.session_state.builder_elements = {} # Reset builder elements
+            st.session_state.story_scenes = []     # Reset generated scenes
+            st.session_state.story = ""
+
+            # Navigate to the welcome tab to show the success message
+            st.session_state.current_tab = "Welcome"
+            st.rerun()
+
+        if st.session_state.get("session_id"):
+            st.success(f"Active Session:\n`{st.session_state.session_id[:8]}...`")
+        else:
+            st.info("Click 'Start Building' to begin your story.")
+
+        st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
+
+        # --- Navigation ---
+        # Using streamlit-option-menu for enhanced navigation
+        selected_tab = option_menu(
+            menu_title=None,  # Required, but we'll hide it for a cleaner look
+            options=tabs_list,
+            icons=[tab_icons.get(tab, "gear") for tab in tabs_list], # Pass the list of icon paths
+            default_index=tabs_list.index(st.session_state.current_tab) if st.session_state.current_tab in tabs_list else 0,
+            orientation="vertical",
+            key="option_menu_current_tab", # Unique key for the option menu widget
+            styles=get_option_menu_styles()
+        )
+        # Update session state with the selected tab from the option menu
+        if selected_tab:
+            st.session_state.current_tab = selected_tab
+
+        # --- Sidebar Footer ---
+        st.markdown(
+            '<div style="text-align: center; font-size: 0.8em; color: #888; padding-top: 50px;">ILLUMULS v1.0</div>',
+            unsafe_allow_html=True
+        )

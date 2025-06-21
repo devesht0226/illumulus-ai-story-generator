@@ -24,6 +24,11 @@ class LLMClient:
             "messages": messages,
             "stream": True,  # Correct: Request a streaming response from the API
         }
+        if temperature is not None:
+            payload["temperature"] = temperature
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
+
         resp = requests.post(
             self.endpoint,
             json=payload,
@@ -42,7 +47,7 @@ class LLMClient:
                     if content:  # Yield content if it's not empty
                         yield content
                 except json.JSONDecodeError:
-                    # Optionally log this error, e.g., print(f"Warning: Could not decode JSON: {line}")
-                    pass # Skip lines that are not valid JSON
+                    print(f"Warning: Could not decode JSON: {line}")  # Log the error
+                    # pass # Skip lines that are not valid JSON
             # else: skip empty lines if `not line`
                 # Each non-empty line is expected to be a JSON object
