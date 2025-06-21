@@ -4,7 +4,8 @@ import streamlit as st
 from typing import List, Dict
 from contextlib import contextmanager
 import base64
-from pathlib import Path # No changes needed in this file
+from pathlib import Path
+from utils.constants import VIBRANT_LEGO_COLORS # Import the new color list
 import streamlit as st # Import st for session_state
 import random # For random choices
 
@@ -19,6 +20,27 @@ def _encode_image(image_path: str) -> str:
         return f"data:{mime_type};base64,{data}"
     except (FileNotFoundError, OSError):
         return ""
+
+def _get_contrasting_text_color(hex_color: str) -> str:
+    """
+    Determines if a hex color is light or dark and returns a contrasting text color.
+    Returns '#1B1B1B' (dark) for light backgrounds, and '#FFFFFF' (white) for dark backgrounds.
+    """
+    hex_color = hex_color.lstrip('#')
+    if len(hex_color) == 3:
+        hex_color = "".join([c*2 for c in hex_color])
+    
+    if len(hex_color) != 6:
+        return "#1B1B1B" # Fallback to dark text
+
+    try:
+        r = int(hex_color[0:2], 16)
+        g = int(hex_color[2:4], 16)
+        b = int(hex_color[4:6], 16)
+        brightness = ((r * 299) + (g * 587) + (b * 114)) / 1000
+        return '#1B1B1B' if brightness > 150 else '#FFFFFF'
+    except ValueError:
+        return "#1B1B1B"
 
 @contextmanager
 def lego_spinner(text: str = "Loading...", icon: str = "assets/gifs/lego_spinner.gif"):
@@ -155,10 +177,12 @@ def render_comic_book_style(elements: List[Dict]):
         st.session_state.current_comic_layout_index = layout_index
 
         if current_layout["type"] == "pair":
+            panel_color = random.choice(VIBRANT_LEGO_COLORS)
+            text_color = _get_contrasting_text_color(panel_color)
             current_element = elements[element_index]
             next_element = elements[element_index + 1]
-            st.markdown(f'<div class="comic-row {animation_class}">', unsafe_allow_html=True)
-            col1, col2 = st.columns([1, 1], gap="medium")
+            st.markdown(f'<div class="comic-row {animation_class}" style="--panel-color: {panel_color}; --text-color: {text_color};">', unsafe_allow_html=True)
+            col1, col2 = st.columns([1, 1], gap="small") # Reduced gap for tighter look
             if current_layout["order"] == "text_left_image_right":
                 with col1:
                     _render_text_panel(current_element)
@@ -172,8 +196,10 @@ def render_comic_book_style(elements: List[Dict]):
             st.markdown('</div>', unsafe_allow_html=True)
             element_index += 2
         else:
+            panel_color = random.choice(VIBRANT_LEGO_COLORS)
+            text_color = _get_contrasting_text_color(panel_color)
             current_element = elements[element_index]
-            st.markdown(f'<div class="comic-row {animation_class}">', unsafe_allow_html=True)
+            st.markdown(f'<div class="comic-row {animation_class}" style="--panel-color: {panel_color}; --text-color: {text_color};">', unsafe_allow_html=True)
             
             if current_layout["alignment"] == "full":
                 if current_element["type"] == "text":
@@ -183,7 +209,7 @@ def render_comic_book_style(elements: List[Dict]):
             elif current_layout["alignment"] == "left":
                 col1, _ = st.columns([2, 1], gap="medium")
                 with col1:
-                    if current_element["type"] == "text":
+                    if current_element["type"] == "text": # No changes needed in this line
                         _render_text_panel(current_element)
                     elif current_element["type"] == "image":
                         _render_image_panel(current_element)

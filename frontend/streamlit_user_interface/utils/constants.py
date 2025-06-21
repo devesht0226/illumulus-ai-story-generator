@@ -58,3 +58,13 @@ SAMPLE_CONFLICTS = [
     "is struggling to come to terms with a newfound ability and its consequences.",
     "must make a difficult choice between personal desire and the greater good."
 ]
+
+# New: Vibrant Lego-inspired colors for comic panels
+VIBRANT_LEGO_COLORS = [
+    "#E3000B",  # Lego Red
+    "#0055A4",  # Lego Blue
+    "#00923F",  # Lego Green
+    "#FFCF00",  # Lego Yellow
+    "#FF8C00",  # Lego Orange
+    "#800080",  # Lego Purple (darker, but still vibrant)
+]

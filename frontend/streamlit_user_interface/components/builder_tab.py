@@ -1,7 +1,29 @@
 import streamlit as st
 from .style_utils import get_lego_separator_html
-import random # For dummy attribute generation
+import random
 from .inspiration_gallery import render_inspiration_gallery
+from utils.constants import (
+    SAMPLE_NAMES,
+    SAMPLE_ROLES,
+    SAMPLE_TRAITS_SETS,
+    SAMPLE_SETTINGS,
+    SAMPLE_OPENING_IDEAS,
+    SAMPLE_GENRES,
+    SAMPLE_TONES,
+)
+
+def suggest_characters():
+    name = random.choice(SAMPLE_NAMES)
+    role = random.choice(SAMPLE_ROLES)
+    traits = random.choice(SAMPLE_TRAITS_SETS)
+    st.session_state.builder_elements["characters"] = f"{name}, {role}. Traits: {traits}."
+
+def suggest_setting():
+    st.session_state.builder_elements["setting"] = random.choice(SAMPLE_SETTINGS)
+
+def suggest_plot():
+    st.session_state.builder_elements["plot"] = random.choice(SAMPLE_OPENING_IDEAS)
+
 
 def render_builder(llm_client, tts_client):
     """ # No changes needed in this file
@@ -73,9 +95,14 @@ def render_builder(llm_client, tts_client):
 
     # --- Characters ---
     with st.expander("👤 Characters", expanded=True):
-        st.markdown("Describe the main characters in your story. Consider their personalities, backstories, and relationships.")
+        cols = st.columns([3, 1])
+        with cols[0]:
+            st.markdown("Describe the main characters in your story. Consider their personalities, backstories, and relationships.")
+        with cols[1]:
+            st.button("💡 Inspire Me", on_click=suggest_characters, key="suggest_chars", use_container_width=True, help="Generate a random character concept.")
+
         character_description = st.text_area(
-            "Character Details",
+            "Character Details:",
             value=st.session_state.builder_elements.get("characters", ""),
             height=150,
             placeholder="e.g., A brave knight, a mischievous dragon, and a wise old wizard...",
@@ -85,9 +112,14 @@ def render_builder(llm_client, tts_client):
 
     # --- Setting ---
     with st.expander("🏞️ Setting", expanded=False):
-        st.markdown("Describe the environment where your story takes place. Consider the time period, location, and atmosphere.")
+        cols = st.columns([3, 1])
+        with cols[0]:
+            st.markdown("Describe the environment where your story takes place. Consider the time period, location, and atmosphere.")
+        with cols[1]:
+            st.button("💡 Inspire Me", on_click=suggest_setting, key="suggest_setting", use_container_width=True, help="Generate a random setting concept.")
+
         setting_description = st.text_area(
-            "Setting Details",
+            "Setting Details:",
             value=st.session_state.builder_elements.get("setting", ""),
             height=150,
             placeholder="e.g., A medieval castle, a futuristic city, or a mystical forest...",
@@ -97,9 +129,14 @@ def render_builder(llm_client, tts_client):
 
     # --- Plot ---
     with st.expander("📜 Plot", expanded=False):
-        st.markdown("Outline the main events and conflicts in your story. What is the central problem, and how do the characters overcome it?")
+        cols = st.columns([3, 1])
+        with cols[0]:
+            st.markdown("Outline the main events and conflicts in your story. What is the central problem, and how do the characters overcome it?")
+        with cols[1]:
+            st.button("💡 Inspire Me", on_click=suggest_plot, key="suggest_plot", use_container_width=True, help="Generate a random plot idea.")
+
         plot_description = st.text_area(
-            "Plot Outline",
+            "Plot Outline:",
             value=st.session_state.builder_elements.get("plot", ""),
             height=200,
             placeholder="e.g., The knight must rescue the princess from the dragon's tower...",
@@ -109,9 +146,14 @@ def render_builder(llm_client, tts_client):
 
     # --- Style ---
     with st.expander("✍️ Style", expanded=False):
-        st.markdown("Define the tone and style of your story. Is it humorous, serious, adventurous, or something else?")
+        cols = st.columns([3, 1])
+        with cols[0]:
+            st.markdown("Define the tone and style of your story. Is it humorous, serious, adventurous, or something else?")
+        with cols[1]:
+            st.button("💡 Inspire Me", on_click=lambda: st.session_state.update(builder_elements={**st.session_state.builder_elements, 'style': f"A {random.choice(SAMPLE_TONES).lower()} {random.choice(SAMPLE_GENRES).lower()} story."}), key="suggest_style", use_container_width=True, help="Generate a random style concept.")
+
         style_description = st.text_input(
-            "Writing Style",
+            "Writing Style:",
             value=st.session_state.builder_elements.get("style", ""),
             placeholder="e.g., Whimsical, epic fantasy, mystery...",
             help="Describe the desired writing style and tone for your story."

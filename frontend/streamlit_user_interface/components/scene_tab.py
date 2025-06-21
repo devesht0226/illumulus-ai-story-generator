@@ -41,7 +41,7 @@ def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
     main_col, reference_col = st.columns([2, 1])
 
     with main_col:
-        cols = st.columns([2, 1, 1]) # Adjusted for 3 items
+        cols = st.columns([3, 1])
         with cols[0]:
             st.subheader("Your Story So Far")
         with cols[1]:

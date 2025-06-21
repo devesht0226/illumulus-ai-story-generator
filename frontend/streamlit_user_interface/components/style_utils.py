@@ -202,48 +202,54 @@ def _get_comic_layout_css() -> str:
     """Generates CSS for the comic book story layout."""
     return """
     .comic-row {
-        margin-bottom: 2rem; /* Space between rows of panels */
+        margin-bottom: 1.5rem; /* Space between rows of panels */
     }
     .comic-text-panel {
-        background-color: #FFFBEA; /* Light yellow, like a caption box */
-        border: 2px solid #FADF78;
+        background-color: var(--panel-color); /* Use the dynamic color */
+        border: 2px solid var(--panel-color); /* Border matches background */
         border-radius: 5px;
         padding: 1rem 1.5rem;
-        color: #1B1B1B;
         position: relative;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        /* New flex properties to vertically center content */
         display: flex;
         flex-direction: column;
         justify-content: center;
         height: 100%; /* Make it fill the column height */
+        box-shadow: 0 4px 0px rgba(0,0,0,0.2), /* Bottom shadow */
+                    0 6px 10px rgba(0,0,0,0.1); /* General shadow */
     }
     .narration-icon { /* Base style for narration icon */
         position: absolute;
         top: 5px;
         right: 10px;
         margin: 0;
-        opacity: 0.6;
+        opacity: 0.8;
         font-size: 1.2rem;
+        color: var(--text-color); /* Use dynamic text color */
+        text-shadow: 0 0 3px rgba(0,0,0,0.5);
     }
     .narration-icon.narrated { /* Style for narrated scenes */
         opacity: 1;
-        color: #00923F; /* Lego Green for narrated */
     }
     .narration-icon.not-narrated { /* Style for scenes ready to narrate */
-        opacity: 0.4;
-        color: #555555; /* Dark gray for not narrated */
+        opacity: 0.6;
     }
     .comic-text-content {
         padding-top: 0.5rem;
     }
+    /* Ensure text is always readable using the dynamic text color */
+    .comic-text-panel h1, .comic-text-panel h2, .comic-text-panel h3,
+    .comic-text-panel h4, .comic-text-panel h5, .comic-text-panel h6,
+    .comic-text-panel p, .comic-text-panel span, .comic-text-panel div {
+        color: var(--text-color) !important;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
     /* Style for the image panels */
     div[data-testid="stImage"] > img {
         border-radius: 5px;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        /* New styles for better fitting */
+        border: 4px solid var(--panel-color); /* Use the dynamic color for a thick border */
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1); /* A softer shadow */
         object-fit: cover; /* Ensures image covers the area, cropping if necessary */
-        max-height: 450px; /* Set a max-height to prevent overly tall images */
+        max-height: 400px; /* Set a max-height to prevent overly tall images */
         width: 100%; /* Ensure it fills the container width */
     }
     """
@@ -450,21 +456,21 @@ def _get_utility_button_css() -> str:
     shadow_color = _darken_color(button_color, 0.35)
     return f"""
     /* Target utility buttons specifically by their keys */
-    div[data-testid="stButton-undo_button"] > button,
-    div[data-testid="stButton-print_button"] > button {{
+    div[data-testid="stButton-undo_button"] > button, /* Scene Tab */
+    div[data-testid="stButton-clear_story_button"] > button /* Sidebar */ {{
         background-color: {button_color};
         color: white;
         border: 2px solid {shadow_color};
         box-shadow: 0 2px 0 {shadow_color};
     }}
     div[data-testid="stButton-undo_button"] > button:hover,
-    div[data-testid="stButton-print_button"] > button:hover {{
+    div[data-testid="stButton-clear_story_button"] > button:hover {{
         background-color: {_darken_color(button_color, 0.1)};
         box-shadow: 0 1px 0 {shadow_color};
         transform: translateY(1px);
     }}
     div[data-testid="stButton-undo_button"] > button:disabled,
-    div[data-testid="stButton-print_button"] > button:disabled {{
+    div[data-testid="stButton-clear_story_button"] > button:disabled {{
         background-color: #A0A0A0;
         color: #D0D0D0;
         border-color: #808080;
@@ -552,12 +558,18 @@ def _get_secondary_action_button_css() -> str:
     shadow_color = _darken_color(button_color, 0.35)
     return f"""
     /* Target the suggest prompt buttons specifically by their keys */
-    div[data-testid="stButton-suggest_prompt_button"] > button,
-    div[data-testid="stButton-suggest_text_button"] > button {{
+    div[data-testid="stButton-suggest_prompt_button"] > button, /* Scene Tab */
+    div[data-testid="stButton-suggest_text_button"] > button,   /* Scene Tab */
+    div[data-testid="stButton-suggest_chars"] > button,         /* Builder Tab */
+    div[data-testid="stButton-suggest_setting"] > button,      /* Builder Tab */
+    div[data-testid="stButton-suggest_plot"] > button,          /* Builder Tab */
+    div[data-testid="stButton-suggest_style"] > button          /* Builder Tab */
+    {{
         background-color: {button_color};
         color: white;
         border: 2px solid {shadow_color};
         box-shadow: 0 2px 0 {shadow_color};
+        font-size: 0.9rem !important; /* Make text slightly smaller to fit */
     }}
     div[data-testid="stButton-suggest_prompt_button"] > button:hover,
     div[data-testid="stButton-suggest_text_button"] > button:hover {{
@@ -689,19 +701,21 @@ def _get_danger_button_css() -> str:
     button_color = "#C91A0B"
     shadow_color = _darken_color(button_color, 0.4)
     return f"""
-    /* Target the clear story button specifically by its key */
-    div[data-testid="stButton-clear_story_button"] > button {{
+    /* This CSS is no longer needed as the confirmation dialog is removed. */
+    /* Keeping it empty or removing the function entirely would be options. */
+    /* For now, it's an empty style block. */
+    /* div[data-testid="stButton-confirm_clear_button"] > button {{
         background-color: {button_color};
         color: white;
         border: 2px solid {shadow_color};
         box-shadow: 0 2px 0 {shadow_color};
     }}
-    div[data-testid="stButton-clear_story_button"] > button:hover {{
+    div[data-testid="stButton-confirm_clear_button"] > button:hover {{
         background-color: {_darken_color(button_color, 0.1)};
         box-shadow: 0 1px 0 {shadow_color};
         transform: translateY(1px);
         color: white;
-    }}
+    }} */
     """
 
 def _get_app_background_css() -> str:
