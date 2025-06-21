@@ -1,5 +1,6 @@
 import streamlit as st
 from .style_utils import get_lego_separator_html
+from .inspiration_gallery import render_inspiration_gallery
 
 def render_builder(llm_client, tts_client):
     """
@@ -62,3 +63,5 @@ def render_builder(llm_client, tts_client):
     st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
     st.write("With these elements defined, you're ready to start building your story scene by scene!")
     st.info("Tip: Go to the **🎨 Scene** tab to start generating content for your story.")
+
+    render_inspiration_gallery()

@@ -445,6 +445,71 @@ def _get_animation_css() -> str:
     }
     """
 
+def _get_gallery_css() -> str:
+    """Generates CSS for the inspiration gallery."""
+    return """
+    .inspiration-gallery-container {
+        background-color: #F0F2F6; /* Light gray background */
+        border: 2px solid #D0D0D0;
+        border-radius: 10px;
+        padding: 1rem 1.5rem 1.5rem 1.5rem;
+        margin-top: 40px;
+    }
+    .inspiration-gallery-container h3 {
+        border-bottom: 2px solid #D0D0D0;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+    }
+    .gallery-item {
+        border-radius: 5px;
+        overflow: hidden;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        margin-bottom: 1rem; /* Space between rows */
+    }
+    .gallery-item:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .gallery-item img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+    """
+
+def _get_builder_summary_css(secondary_color: str) -> str:
+    """Generates CSS for the builder summary panel."""
+    border_color = _darken_color(secondary_color, 0.3)
+    # Use a very light, almost white version of the secondary color for the background
+    bg_color = '#FFFBEA' # A very light yellow
+    return f"""
+    .builder-summary-container {{
+        background-color: {bg_color};
+        border: 2px solid {border_color};
+        border-radius: 10px;
+        padding: 1rem 1.5rem 1.5rem 1.5rem;
+        position: sticky; /* Make it stick on scroll */
+        top: 60px; /* Adjust based on header height */
+    }}
+    .builder-summary-container h3 {{
+        border-bottom: 2px solid {border_color};
+        padding-bottom: 0.5rem;
+        margin-bottom: 0.5rem;
+        color: #1B1B1B;
+    }}
+    /* Override default expander styles just for this container */
+    .builder-summary-container div[data-testid="stExpander"] {{
+        border: 1px solid {_darken_color(secondary_color, 0.2)};
+        background-color: #FFFFFF;
+        border-radius: 4px;
+        box-shadow: none;
+    }}
+    .builder-summary-container div[data-testid="stExpander"] p {{
+        font-size: 0.9rem;
+    }}
+    """
+
 def _encode_audio(audio_path: str) -> str:
     """Loads an audio file and returns it as a base64 encoded data URI."""
     try:
@@ -567,6 +632,8 @@ def load_global_styles():
         {_get_scrollbar_css(primary_color)}
         {_get_utility_button_css()}
         {_get_animation_css()}
+        {_get_gallery_css()}
+        {_get_builder_summary_css(secondary_color)}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)
