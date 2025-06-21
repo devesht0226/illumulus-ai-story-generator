@@ -115,6 +115,7 @@ def _get_tabs_css(secondary_color: str) -> str:
     """Generates CSS to style st.tabs to look like Lego bricks."""
     shadow_color = _darken_color(secondary_color, 0.35)
     hover_color = _darken_color(secondary_color, 0.1)
+    rgb_secondary = _hex_to_rgb(secondary_color)
     return f"""
     /* Style for all tabs */
     div[data-testid="stTabs"] > div[role="tablist"] {{
@@ -138,6 +139,7 @@ def _get_tabs_css(secondary_color: str) -> str:
         color: #1B1B1B;
         border: 2px solid {shadow_color};
         border-bottom: 2px solid {secondary_color}; /* Connects with content area */
+        box-shadow: 0 0 15px rgba({rgb_secondary}, 0.6); /* Added glow effect */
     }}
     """
 
@@ -642,6 +644,28 @@ def _get_welcome_page_css() -> str:
     }
     """
 
+def _get_app_background_css(bg_color: str) -> str:
+    """Generates CSS for app-wide background textures."""
+    # A very subtle noise texture for the sidebar to give it a 'plastic' feel
+    # The SVG is a tiny, repeating noise pattern, base64 encoded.
+    noise_svg = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCI+PGZpbHRlciBpZD0iYSI+PGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9Ii42IiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsdGVyPSJ1cmwoI2EpIiBvcGFjaXR5PSIwLjA1Ii8+PC9zdmc+"
+    
+    return f"""
+    /* Main app background with stud pattern */
+    [data-testid="stAppViewContainer"] > .main {{
+        background-color: {bg_color};
+        background-image:
+            radial-gradient(rgba(0,0,0,0.08) 15%, transparent 16%), /* Made dots more visible */
+            radial-gradient(rgba(0,0,0,0.08) 15%, transparent 16%);
+        background-size: 20px 20px; /* Slightly larger studs */
+        background-position: 0 0, 10px 10px;
+    }}
+    /* Sidebar with a subtle plastic texture, applied directly */
+    [data-testid="stSidebar"] > div:first-child {{
+        background-image: url('{noise_svg}');
+    }}
+    """
+
 def _encode_audio(audio_path: str) -> str:
     """Loads an audio file and returns it as a base64 encoded data URI."""
     try:
@@ -747,6 +771,7 @@ def load_global_styles():
 
     all_css = f"""
     <style>
+        {_get_app_background_css(input_bg_color)}
         {_get_font_css()}
         {_get_lego_button_css(primary_color)}
         {_get_expander_css(secondary_color)}

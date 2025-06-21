@@ -13,7 +13,7 @@ def render_welcome():
 
     # --- Hero Section ---
     st.markdown('<div class="welcome-hero-container">', unsafe_allow_html=True)
-    hero_image_path = Path("assets/images/lego_hero.png") # Assuming a new hero image
+    hero_image_path = Path("assets/images/lego_hero.gif") # Assuming a new hero image
     if hero_image_path.is_file():
         # Use columns to center and reduce the image size
         col_left, col_center, col_right = st.columns([1, 2, 1]) # Adjust ratios to change image size
