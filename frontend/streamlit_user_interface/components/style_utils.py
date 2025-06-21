@@ -18,6 +18,20 @@ def _darken_color(hex_color: str, amount: float = 0.25) -> str:
     except ValueError:
         return "#555555" # Fallback for invalid hex
 
+def _hex_to_rgb(hex_color: str) -> str:
+    """Converts a hex color to an RGB string (e.g., "255, 0, 0")."""
+    hex_color = hex_color.lstrip('#')
+    if len(hex_color) == 3:
+        hex_color = "".join([c*2 for c in hex_color])
+    if len(hex_color) != 6:
+        return "85, 85, 85" # Fallback for invalid hex
+
+    try:
+        rgb = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+        return f"{rgb[0]}, {rgb[1]}, {rgb[2]}"
+    except ValueError:
+        return "85, 85, 85" # Fallback for invalid hex
+
 def _get_lego_button_css(primary_color: str) -> str:
     """Generates CSS to make the primary sidebar button look like a Lego brick."""
     shadow_color = _darken_color(primary_color)
@@ -143,7 +157,7 @@ def _get_selectbox_css(input_bg_color: str) -> str:
     }}
     """
     
-def _get_text_input_css(input_bg_color: str) -> str:
+def _get_text_input_css(input_bg_color: str, primary_color: str) -> str:
     """Generates CSS to style text inputs like Lego base plates."""
     return f"""
     /* Style for all text inputs and text areas */
@@ -152,6 +166,14 @@ def _get_text_input_css(input_bg_color: str) -> str:
         background-color: {input_bg_color};
         border: 2px solid {_darken_color(input_bg_color, 0.2)};
         border-radius: 5px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }}
+    /* Focus effect for text inputs and text areas */
+    div[data-testid="stTextInput"] > div > div > input:focus,
+    div[data-testid="stTextArea"] > div > div > textarea:focus {{
+        border-color: {primary_color};
+        box-shadow: 0 0 0 2px rgba({_hex_to_rgb(primary_color)}, 0.3);
+        outline: none;
     }}
     """
     
@@ -177,13 +199,16 @@ def _get_separator_css() -> str:
 def _get_story_block_css() -> str:
     """Enhances the styling of bordered containers to look more like Lego bricks."""
     return """
-    /* Target the bordered container Streamlit creates to add a 3D effect */
-    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div {
+    /* Target the bordered container Streamlit creates (for images) and custom text blocks */
+    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div,
+    .story-text-block {
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        transition: box-shadow 0.2s ease-in-out;
+        transition: box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
     }
-    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div:hover {
+    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div:hover,
+    .story-text-block:hover {
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transform: translateY(-2px); /* Subtle lift */
     }
     """
 
@@ -382,6 +407,28 @@ def _get_scrollbar_css(primary_color: str) -> str:
     }}
     """
 
+def _get_progress_bar_css(primary_color: str) -> str:
+    """Generates CSS to style st.progress to look like a Lego brick filling up."""
+    shadow_color = _darken_color(primary_color, 0.3)
+    return f"""
+    /* Style for st.progress track */
+    div[data-testid="stProgress"] > div > div:first-child {{
+        background-color: #E0E0E0; /* Light gray track */
+        border: 2px solid #D0D0D0;
+        border-radius: 5px;
+        height: 20px; /* Make it a bit chunkier */
+        box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
+    }}
+    /* Style for the filling bar */
+    div[data-testid="stProgress"] > div > div:first-child > div {{
+        background-color: {primary_color}; /* Primary color for the filling bar */
+        border-radius: 3px; /* Slightly smaller radius than outer to show border */
+        height: 100%;
+        transition: width 0.3s ease-in-out;
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+    }}
+    """
+
 def _get_utility_button_css() -> str:
     """Generates CSS to style utility buttons like 'Undo' differently."""
     # Using a more neutral Lego color like blue for utility actions
@@ -529,7 +576,7 @@ def load_global_styles():
         {_get_lego_button_css(primary_color)}
         {_get_expander_css(secondary_color)}
         {_get_separator_css()}
-        {_get_text_input_css(input_bg_color)}
+        {_get_text_input_css(input_bg_color, primary_color)}
         {_get_story_block_css()}
         {_get_slider_css(primary_color)}
         {_get_tabs_css(secondary_color)}
@@ -539,6 +586,7 @@ def load_global_styles():
         {_get_sidebar_footer_css()}
         {_get_option_menu_enhancements_css()}
         {_get_tooltip_css(secondary_color)}
+        {_get_progress_bar_css(primary_color)}
         {_get_scrollbar_css(primary_color)}
         {_get_utility_button_css()}
         {_get_animation_css()}
