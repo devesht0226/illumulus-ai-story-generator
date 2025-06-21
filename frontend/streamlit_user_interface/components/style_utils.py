@@ -597,6 +597,46 @@ def _get_builder_summary_css(secondary_color: str) -> str:
     }}
     """
 
+def _get_welcome_page_css() -> str:
+    """Generates CSS for the welcome page hero section and step cards."""
+    return """
+    .welcome-hero-container {
+        text-align: center;
+        padding: 2rem 0;
+        background: linear-gradient(to bottom, #FFCF00, #FFD6D6); /* Soft gradient from yellow to light red */
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .welcome-hero-container h1, .welcome-hero-container h5 {
+        color: #1B1B1B; /* Dark text for readability */
+        text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+    }
+    .welcome-hero-container img {
+        max-width: 80%;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+    }
+    .lego-step-card {
+        background-color: #F0F2F6; /* Light gray brick */
+        border: 2px solid #D0D0D0;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem; /* Space between cards */
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        height: 100%; /* Ensure cards in a row have same height */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .lego-step-icon {
+        font-size: 3rem; /* Large icon */
+        margin-bottom: 0.5rem;
+    }
+    """
+
 def _encode_audio(audio_path: str) -> str:
     """Loads an audio file and returns it as a base64 encoded data URI."""
     try:
@@ -722,6 +762,7 @@ def load_global_styles():
         {_get_gallery_css()}
         {_get_secondary_action_button_css()}
         {_get_builder_summary_css(secondary_color)}
+        {_get_welcome_page_css()}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)

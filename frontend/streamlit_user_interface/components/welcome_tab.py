@@ -11,30 +11,54 @@ def render_welcome():
     if "session_id" in st.session_state:
         st.success("Your new session is ready! Let's start building your story.")
 
+    # --- Hero Section ---
+    st.markdown('<div class="welcome-hero-container">', unsafe_allow_html=True)
+    hero_image_path = Path("assets/images/lego_hero.png") # Assuming a new hero image
+    if hero_image_path.is_file():
+        # Use columns to center and reduce the image size
+        col_left, col_center, col_right = st.columns([1, 2, 1]) # Adjust ratios to change image size
+        with col_center:
+            st.image(str(hero_image_path), use_container_width=True) # Image fills its column
+    else:
+        st.markdown('<div style="height: 150px; background-color: #F0F2F6; border-radius: 10px; display: flex; align-items: center; justify-content: center;"><h3>[Placeholder for Hero Image]</h3></div>', unsafe_allow_html=True)
+
     st.title("Welcome to the ILLUMULS Storytelling Studio!")
     st.markdown("##### Where your imagination builds worlds, one brick at a time.")
+    st.markdown('</div>', unsafe_allow_html=True) # Close welcome-hero-container
 
     st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
 
-    col1, col2 = st.columns([1, 2], gap="large")
+    # --- How to Get Started - Step-by-Step ---
+    st.header("How to Get Started")
+    st.markdown("Follow these simple steps to construct your first digital story:")
 
-    with col1:
-        # Display a thematic image. Make sure this file exists.
-        image_path = Path("assets/images/lego_welcome.png")
-        if image_path.is_file():
-            st.image(str(image_path), caption="Let's build a story!")
-        else:
-            st.info("Add a welcome image to `assets/images/lego_welcome.png` to display it here.")
+    # Define the steps
+    steps = [
+        {"icon": "🧱", "title": "Start Building", "text": "Click the **'Start Building'** button in the sidebar to begin a fresh creative session."},
+        {"icon": "✍️", "title": "Define Your Elements", "text": "Navigate to the **'Builder'** tab to brainstorm characters, settings, plot, and style."},
+        {"icon": "🎨", "title": "Create Scenes", "text": "In the **'Scene'** tab, generate vivid text, images, and narration for each part of your story."},
+        {"icon": "💬", "title": "Review & Share", "text": "Visit the **'Feedback'** tab to review your complete story and provide suggestions."},
+        {"icon": "⚙️", "title": "Customize", "text": "Explore the **'Settings'** tab to fine-tune AI models and other preferences for your studio."}
+    ]
 
-    with col2:
-        st.header("How to Get Started")
-        st.markdown(
-            """
-            This studio is your creative partner for bringing stories to life. Here's how to begin:
+    # Render steps in a grid
+    cols_per_row = 3 # Adjust as needed
+    num_rows = (len(steps) + cols_per_row - 1) // cols_per_row
 
-            1.  **Start a New Session**: Click the **🧱 Start Building** button in the sidebar to create a fresh canvas for your new story.
-            2.  **Go to the Builder**: Navigate to the **🧱 Builder** tab. This is where you'll brainstorm and define the core elements of your story.
-            3.  **Create a Scene**: In the **🎨 Scene** tab, you'll use your elements to generate vivid descriptions, images, and narration for individual scenes.
-            """
-        )
-        st.info("Tip: Use the **⚙️ Settings** tab to customize your AI models and other preferences.")
+    for r in range(num_rows):
+        cols = st.columns(cols_per_row)
+        for c in range(cols_per_row):
+            step_index = r * cols_per_row + c
+            if step_index < len(steps):
+                step = steps[step_index]
+                with cols[c]:
+                    st.markdown(f"""
+                    <div class="lego-step-card">
+                        <div class="lego-step-icon">{step['icon']}</div>
+                        <h4>{step['title']}</h4>
+                        <p>{step['text']}</p>
+                    </div>
+                    """, unsafe_allow_html=True)
+    
+    st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
+    st.info("Tip: Don't be afraid to experiment! The studio is designed to be your creative playground.")
