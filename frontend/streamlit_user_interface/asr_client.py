@@ -3,7 +3,7 @@ import subprocess
 from typing import Optional
 
 class WhisperClient:
-    """
+    """ # No changes needed in this file
     Client for speech-to-text via the Whisper CLI.
     """
     def __init__(self, whisper_cli_path: str = "whisper"):

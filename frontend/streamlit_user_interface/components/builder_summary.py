@@ -3,7 +3,7 @@ import streamlit as st
 
 def render_builder_summary():
     """
-    Renders a summary of the story's core elements in a compact, sticky panel.
+    Renders a summary of the story's core elements in a compact, sticky panel. # No changes needed in this file
     """
     st.markdown('<div class="builder-summary-container">', unsafe_allow_html=True)
     st.subheader("📖 Story Blueprint")

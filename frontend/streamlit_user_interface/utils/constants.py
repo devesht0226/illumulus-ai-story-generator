@@ -1,7 +1,7 @@
 # utils/constants.py
 
 SAMPLE_NAMES = [
-    "Lyra", "Jax", "Corbin", "Elara", "Rhys", "Seraphina", "Kael", "Orion", "Mira"
+    "Lyra", "Jax", "Corbin", "Elara", "Rhys", "Seraphina", "Kael", "Orion", "Mira" # No changes needed in this file
 ]
 
 SAMPLE_ROLES = [

@@ -4,7 +4,7 @@ import base64
 import io
 from PIL import Image
 
-class WebisAPI:
+class WebisAPI: # No changes needed in this file
     """
     Client for the Illumulus Stable Diffusion backends with automatic fallback.
     """

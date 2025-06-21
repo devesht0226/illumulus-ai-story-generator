@@ -4,7 +4,7 @@ from pathlib import Path
 from utils.ui_helpers import _encode_image # Use the existing helper
 
 # Define the images to be displayed in the gallery
-GALLERY_IMAGES = [
+GALLERY_IMAGES = [ # No changes needed in this file
     "assets/gallery/castle.png",
     "assets/gallery/forest.png",
     "assets/gallery/spaceship.png",

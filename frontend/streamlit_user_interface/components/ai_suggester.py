@@ -3,7 +3,7 @@ import streamlit as st
 from llm_client import LLMClient
 
 def get_last_text_scene():
-    """Finds the most recent text block in the story scenes."""
+    """Finds the most recent text block in the story scenes.""" # No changes needed in this file
     for scene in reversed(st.session_state.get("story_scenes", [])):
         if scene.get("type") == "text":
             return scene.get("content")

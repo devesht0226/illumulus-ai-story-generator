@@ -3,7 +3,7 @@ import config
 from image_client import WebisAPI
 
 def render_settings():
-    st.header("⚙️ Settings")
+    st.header("⚙️ Settings") # No changes needed in this file
 
     with st.expander("LLM Configuration"):
         endpoint = st.text_input("Endpoint", value=config.get_setting("llm_endpoint"))

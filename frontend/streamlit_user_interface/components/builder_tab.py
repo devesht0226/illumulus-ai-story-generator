@@ -3,7 +3,7 @@ from .style_utils import get_lego_separator_html
 from .inspiration_gallery import render_inspiration_gallery
 
 def render_builder(llm_client, tts_client):
-    """
+    """ # No changes needed in this file
     Renders the Builder tab for defining story elements.
     """
     st.title("🧱 Builder's Workshop")

@@ -4,7 +4,7 @@ from typing import Optional
 from TTS.api import TTS
 
 class CoquiTTSClient:
-    """
+    """ # No changes needed in this file
     Client for text-to-speech using the Coqui TTS library.
     """
     def __init__(self, model_name: str = "tts_models/multilingual/multi-dataset/xtts_v2"):

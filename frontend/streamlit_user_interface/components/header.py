@@ -4,7 +4,7 @@ import streamlit as st
 import database
 from .style_utils import get_lego_separator_html
 
-def header():
+def header(): # No changes needed in this file
     cols = st.columns([3, 1])
     with cols[0]:
         st.title("ILLUMULS Storytelling Studio")

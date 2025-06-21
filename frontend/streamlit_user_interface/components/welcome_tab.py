@@ -4,7 +4,7 @@ from .style_utils import get_lego_separator_html
 
 def render_welcome():
     """
-    Renders the Welcome tab with instructions and thematic elements.
+    Renders the Welcome tab with instructions and thematic elements. # No changes needed in this file
     """
 
     # Check if a new session was just created to show a success message

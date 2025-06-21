@@ -3,7 +3,7 @@ import sqlite3
 import streamlit as st # For potential error display or logging
 from datetime import datetime
 DB_NAME = "sessions.db"
-
+# No changes needed in this file
 @st.cache_resource # Cache the connection across reruns for the same session
 def get_db_connection():
     """Establishes and returns a database connection."""

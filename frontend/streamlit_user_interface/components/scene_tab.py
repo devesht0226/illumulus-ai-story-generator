@@ -3,7 +3,7 @@
 import streamlit as st
 from llm_client import LLMClient
 from image_client import WebisImageClient
-from tts_client import CoquiTTSClient
+from tts_client import CoquiTTSClient # Removed: from streamlit.components.v1 import html
 from utils.ui_helpers import render_comic_book_style
 from utils.scene_helpers import (
     generate_initial_scene,
@@ -41,14 +41,16 @@ def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
     main_col, reference_col = st.columns([2, 1])
 
     with main_col:
-        cols = st.columns([3, 1])
+        cols = st.columns([2, 1, 1]) # Adjusted for 3 items
         with cols[0]:
             st.subheader("Your Story So Far")
         with cols[1]:
-            if st.button("↩️ Undo Last Build", use_container_width=True, disabled=not st.session_state.story_scenes, help="Remove the last generated story block.", key="undo_button"):
+            if st.button("↩️ Undo Last Build", use_container_width=True, disabled=not st.session_state.story_scenes, help="Remove the last generated story block.", key="undo_button"): # No changes needed in this line
                 undo_last_build()
 
+        st.markdown('<div id="printable-story-area">', unsafe_allow_html=True) # No changes needed in this line
         render_comic_book_style(st.session_state.story_scenes)
+        st.markdown('</div>', unsafe_allow_html=True)
 
         st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
         st.subheader("Creator's Toolkit")

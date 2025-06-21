@@ -9,7 +9,7 @@ def initialize_session_state():
         "story": "",
         "suggested_image_prompt": "", # For AI-suggested illustration prompts
         "suggested_text_prompt": "", # For AI-suggested text prompts
-        "comic_layouts": [],    # Stores layout decisions for comic panels
+        "comic_layouts": [],    # Stores layout decisions for comic panels # Removed: "print_trigger": False, # For triggering the print dialog
     }
 
     for key, val in defaults.items():

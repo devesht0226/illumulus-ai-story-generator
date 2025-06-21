@@ -447,24 +447,55 @@ def _get_utility_button_css() -> str:
     button_color = "#0055A4" # Lego Blue
     shadow_color = _darken_color(button_color, 0.35)
     return f"""
-    /* Target the undo button specifically by its key */
-    div[data-testid="stButton-undo_button"] > button {{
+    /* Target utility buttons specifically by their keys */
+    div[data-testid="stButton-undo_button"] > button,
+    div[data-testid="stButton-print_button"] > button {{
         background-color: {button_color};
         color: white;
         border: 2px solid {shadow_color};
         box-shadow: 0 2px 0 {shadow_color};
     }}
-    div[data-testid="stButton-undo_button"] > button:hover {{
+    div[data-testid="stButton-undo_button"] > button:hover,
+    div[data-testid="stButton-print_button"] > button:hover {{
         background-color: {_darken_color(button_color, 0.1)};
         box-shadow: 0 1px 0 {shadow_color};
         transform: translateY(1px);
     }}
-    div[data-testid="stButton-undo_button"] > button:disabled {{
+    div[data-testid="stButton-undo_button"] > button:disabled,
+    div[data-testid="stButton-print_button"] > button:disabled {{
         background-color: #A0A0A0;
         color: #D0D0D0;
         border-color: #808080;
         box-shadow: none;
     }}
+    """
+
+def _get_print_css() -> str:
+    """Generates CSS to create a print-friendly version of the story."""
+    return """
+    @media print {
+        /* Hide everything by default */
+        body * {
+            visibility: hidden;
+        }
+        /* Make only the printable area and its contents visible */
+        #printable-story-area, #printable-story-area * {
+            visibility: visible;
+        }
+        #printable-story-area {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            width: calc(100% - 40px); /* Add some margin */
+        }
+        .comic-row {
+            page-break-inside: avoid; /* Try to keep panels on the same page */
+        }
+        /* Hide narration icons and audio players */
+        .narration-icon, div[data-testid="stAudio"] {
+            display: none !important;
+        }
+    }
     """
 
 def _get_animation_css() -> str:
