@@ -3,7 +3,7 @@ from typing import List, Dict, Generator, Optional
 import json # Import standard json library
 
 class LLMClient:
-    def __init__(
+    def __init__( # No changes needed in this file
         self,
         endpoint: str = "https://llm.srv.webis.de/api/chat",
         model: str = "default",

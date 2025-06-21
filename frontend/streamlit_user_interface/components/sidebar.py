@@ -31,6 +31,9 @@ def sidebar(tabs_list, tab_icons):
             st.session_state.suggested_text_prompt = "" # Reset suggested text prompt
             st.session_state.suggested_image_prompt = "" # Reset suggested prompt
             st.session_state.comic_layouts = [] # Reset comic layouts
+            st.session_state.captured_photo = None # Reset captured photo
+            st.session_state.user_age = None       # Reset user age
+            st.session_state.user_sex = None       # Reset user sex
             # Removed: st.session_state.print_trigger = False # Reset print trigger
 
             # Navigate to the welcome tab to show the success message

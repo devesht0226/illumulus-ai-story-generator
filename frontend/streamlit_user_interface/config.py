@@ -3,7 +3,7 @@ import streamlit as st
 from typing import Any
 
 DEFAULT_SETTINGS: dict[str, Any] = {
-    "llm_endpoint": "https://llm.srv.webis.de/api/chat",
+    "llm_endpoint": "https://llm.srv.webis.de/api/chat", # No changes needed in this file
     "llm_model": "default",
     "llm_temperature": 0.7,
     "llm_max_tokens": 100,
