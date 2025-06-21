@@ -407,28 +407,6 @@ def _get_scrollbar_css(primary_color: str) -> str:
     }}
     """
 
-def _get_progress_bar_css(primary_color: str) -> str:
-    """Generates CSS to style st.progress to look like a Lego brick filling up."""
-    shadow_color = _darken_color(primary_color, 0.3)
-    return f"""
-    /* Style for st.progress track */
-    div[data-testid="stProgress"] > div > div:first-child {{
-        background-color: #E0E0E0; /* Light gray track */
-        border: 2px solid #D0D0D0;
-        border-radius: 5px;
-        height: 20px; /* Make it a bit chunkier */
-        box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
-    }}
-    /* Style for the filling bar */
-    div[data-testid="stProgress"] > div > div:first-child > div {{
-        background-color: {primary_color}; /* Primary color for the filling bar */
-        border-radius: 3px; /* Slightly smaller radius than outer to show border */
-        height: 100%;
-        transition: width 0.3s ease-in-out;
-        box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
-    }}
-    """
-
 def _get_utility_button_css() -> str:
     """Generates CSS to style utility buttons like 'Undo' differently."""
     # Using a more neutral Lego color like blue for utility actions
@@ -586,7 +564,6 @@ def load_global_styles():
         {_get_sidebar_footer_css()}
         {_get_option_menu_enhancements_css()}
         {_get_tooltip_css(secondary_color)}
-        {_get_progress_bar_css(primary_color)}
         {_get_scrollbar_css(primary_color)}
         {_get_utility_button_css()}
         {_get_animation_css()}
