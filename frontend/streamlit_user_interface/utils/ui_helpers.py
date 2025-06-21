@@ -6,6 +6,23 @@ from contextlib import contextmanager
 import base64
 from pathlib import Path
 
+# Duplicated from style_utils to avoid circular import
+def _darken_color(hex_color: str, amount: float = 0.2) -> str:
+    """Darkens a hex color by a given amount."""
+    hex_color = hex_color.lstrip('#')
+    if len(hex_color) == 3:
+        hex_color = "".join([c*2 for c in hex_color])
+    
+    if len(hex_color) != 6:
+        return "#555555"
+
+    try:
+        rgb = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+        darker_rgb = tuple(max(0, int(c * (1 - amount))) for c in rgb)
+        return f"#{darker_rgb[0]:02x}{darker_rgb[1]:02x}{darker_rgb[2]:02x}"
+    except ValueError:
+        return "#555555"
+
 def _encode_image(image_path: str) -> str:
     """Loads an image and returns it as a base64 encoded data URI."""
     try:
@@ -65,7 +82,8 @@ def lego_spinner(text: str = "Loading...", icon: str = "assets/gifs/lego_spinner
 
 def render_story_blog_style(elements: List[Dict]):
     """
-    Renders a list of story elements as visually distinct 'story blocks'.
+    Renders a list of story elements as visually distinct 'story blocks'
+    with alternating background colors for text.
     
     Args:
         elements (List[Dict]): A list of story elements with keys: "type", "content", optionally "audio_path".
@@ -74,24 +92,41 @@ def render_story_blog_style(elements: List[Dict]):
         st.info("Your story will appear here as you build it.")
         return
 
-    for i, element in enumerate(elements):
-        # Use st.container with a border to create a visual block for each element
-        with st.container(border=True):
-            if element["type"] == "text":
-                # Display narration status icon in the top-right
-                narration_status_icon = ""
-                if element.get("audio_path"):
-                    narration_status_icon = '<p style="text-align: right; margin-bottom: -2.5rem; opacity: 0.7;" title="Scene narrated">🎤</p>'
-                else:
-                    narration_status_icon = '<p style="text-align: right; margin-bottom: -2.5rem; opacity: 0.5;" title="Ready to narrate">💬</p>'
-                st.markdown(narration_status_icon, unsafe_allow_html=True)
+    # Pastel versions of classic Lego colors
+    lego_colors = [
+        "#FFD6D6", # Light Red
+        "#D6E4FF", # Light Blue
+        "#D6FFD6", # Light Green
+        "#FFFFD6", # Light Yellow
+    ]
+    text_color = "#1B1B1B" # Dark gray for readability
+    color_index = 0
 
-                st.markdown(f'<div style="padding-top: 1rem;">{element["content"]}</div>', unsafe_allow_html=True)
+    for element in elements:
+        if element["type"] == "text":
+            bg_color = lego_colors[color_index % len(lego_colors)]
+            border_color = _darken_color(bg_color, 0.2)
+            color_index += 1 # Only increment color for text blocks
 
-            elif element["type"] == "image":
-                st.image(element["content"], use_column_width=True)
+            narration_status_icon = ""
+            if element.get("audio_path"):
+                narration_status_icon = '<p style="float: right; margin: -10px 0 0 0; opacity: 0.7;" title="Scene narrated">🎤</p>'
+            else:
+                narration_status_icon = '<p style="float: right; margin: -10px 0 0 0; opacity: 0.5;" title="Ready to narrate">💬</p>'
+
+            st.markdown(f"""
+            <div style="background-color: {bg_color}; border: 2px solid {border_color}; border-radius: 5px; padding: 1rem; margin-bottom: 1rem; color: {text_color}; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+                {narration_status_icon}
+                <div style="padding-top: 0.5rem;">{element["content"]}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
             if element.get("audio_path"):
                 st.audio(element["audio_path"])
+
+        elif element["type"] == "image":
+            with st.container(border=True):
+                st.image(element["content"], use_column_width=True)
 
 def get_concatenated_story_text(elements: List[Dict]) -> str:
     """

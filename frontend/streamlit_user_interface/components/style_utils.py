@@ -119,6 +119,22 @@ def _get_tabs_css(secondary_color: str) -> str:
         border-bottom: 2px solid {secondary_color}; /* Connects with content area */
     }}
     """
+
+def _get_selectbox_css(input_bg_color: str) -> str:
+    """Generates CSS to style st.selectbox to match the theme."""
+    shadow_color = _darken_color(input_bg_color, 0.2)
+    return f"""
+    /* Style for all selectboxes */
+    div[data-testid="stSelectbox"] > div {{
+        background-color: {input_bg_color};
+        border: 2px solid {shadow_color};
+        border-radius: 5px;
+    }}
+    /* Style for the dropdown arrow */
+    div[data-testid="stSelectbox"] svg {{
+        color: #1B1B1B;
+    }}
+    """
     
 def _get_text_input_css(input_bg_color: str) -> str:
     """Generates CSS to style text inputs like Lego base plates."""
@@ -178,6 +194,90 @@ def _get_font_css() -> str:
     h1, h2, h3, .stButton > button, div[data-testid="stExpander"] > details > summary {
         font-family: 'Legothick', sans-serif !important;
     }
+    """
+
+def _get_checkbox_radio_css(primary_color: str) -> str:
+    """Generates CSS to style st.checkbox and st.radio to look like Lego studs/bricks."""
+    shadow_color = _darken_color(primary_color, 0.3)
+    return f"""
+    /* Base styles for both checkbox and radio */
+    div[data-baseweb="checkbox"], div[data-baseweb="radio"] {{
+        margin-bottom: 5px;
+    }}
+    div[data-baseweb="checkbox"] label, div[data-baseweb="radio"] label {{
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        padding: 5px 0;
+    }}
+
+    /* Hide native input */
+    div[data-baseweb="checkbox"] input[type="checkbox"],
+    div[data-baseweb="radio"] input[type="radio"] {{
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }}
+
+    /* Custom indicator for checkbox (square brick) */
+    div[data-baseweb="checkbox"] label > div:first-child {{
+        position: relative;
+        width: 20px;
+        height: 20px;
+        border: 2px solid {shadow_color};
+        border-radius: 3px;
+        background-color: #F0F2F6; /* Light gray for unchecked */
+        margin-right: 10px;
+        transition: all 0.2s ease;
+        box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
+    }}
+    /* Checked state for checkbox */
+    div[data-baseweb="checkbox"] input[type="checkbox"]:checked + div:first-child {{
+        background-color: {primary_color};
+        border-color: {shadow_color};
+    }}
+    /* Checkmark for checkbox */
+    div[data-baseweb="checkbox"] input[type="checkbox"]:checked + div:first-child::after {{
+        content: '✓';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 14px;
+        font-weight: bold;
+    }}
+
+    /* Custom indicator for radio (round stud) */
+    div[data-baseweb="radio"] label > div:first-child {{
+        position: relative;
+        width: 20px;
+        height: 20px;
+        border: 2px solid {shadow_color};
+        border-radius: 50%; /* Round */
+        background-color: #F0F2F6; /* Light gray for unchecked */
+        margin-right: 10px;
+        transition: all 0.2s ease;
+        box-shadow: inset 1px 1px 2px rgba(0,0,0,0.1);
+    }}
+    /* Checked state for radio */
+    div[data-baseweb="radio"] input[type="radio"]:checked + div:first-child {{
+        background-color: {primary_color};
+        border-color: {shadow_color};
+    }}
+    /* Inner dot for radio */
+    div[data-baseweb="radio"] input[type="radio"]:checked + div:first-child::after {{
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: white;
+    }}
     """
 
 def _get_header_metric_css(secondary_color: str) -> str:
@@ -344,6 +444,8 @@ def load_global_styles():
         {_get_story_block_css()}
         {_get_slider_css(primary_color)}
         {_get_tabs_css(secondary_color)}
+        {_get_selectbox_css(input_bg_color)}
+        {_get_checkbox_radio_css(primary_color)}
         {_get_header_metric_css(secondary_color)}
         {_get_sidebar_footer_css()}
         {_get_option_menu_enhancements_css()}
