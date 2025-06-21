@@ -17,6 +17,7 @@ from utils.scene_helpers import (
 from .style_utils import get_lego_separator_html
 from .inspiration_gallery import render_inspiration_gallery
 from .builder_summary import render_builder_summary
+from .ai_suggester import render_prompt_suggester, render_text_suggester
 
 
 def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
@@ -56,13 +57,43 @@ def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
 
         with tab_text:
             st.markdown("Continue the story by describing what happens next.")
-            text_prompt = st.text_area("Next scene description:", height=100, key="text_prompt_area", placeholder="e.g., The knight cautiously enters the dark cave...")
-            if st.button("🧱 Build Next Scene", key="build_next_scene_button", use_container_width=True):
+
+            # The AI text suggester button
+            render_text_suggester(llm)
+
+            # If a new suggestion has arrived, update the text area's state and clear the suggestion flag.
+            if st.session_state.get("suggested_text_prompt"):
+                st.session_state.text_prompt_area = st.session_state.suggested_text_prompt
+                st.session_state.suggested_text_prompt = "" # Clear it immediately after transfer
+
+            text_prompt = st.text_area(
+                "Next scene description:",
+                height=100,
+                key="text_prompt_area",
+                placeholder="e.g., The knight cautiously enters the dark cave... or click 'Suggest What Happens Next'!"
+            )
+
+            if st.button("🧱 Build Next Scene", key="build_next_scene_button", use_container_width=True, disabled=not text_prompt):
                 add_scene_text(llm, text_prompt)
 
         with tab_image:
             st.markdown("Generate an illustration. You can describe a new scene or leave it blank to illustrate the last part of the story.")
-            image_prompt = st.text_area("Illustration prompt:", height=100, key="image_prompt_area", placeholder="e.g., A close-up of the knight's face, illuminated by a single torch.")
+            
+            # The AI prompt suggester button
+            render_prompt_suggester(llm)
+
+            # If a new suggestion has arrived, update the text area's state and clear the suggestion flag.
+            if st.session_state.get("suggested_image_prompt"):
+                st.session_state.image_prompt_area = st.session_state.suggested_image_prompt
+                st.session_state.suggested_image_prompt = "" # Clear it immediately after transfer
+
+            image_prompt = st.text_area(
+                "Illustration prompt:",
+                height=100,
+                key="image_prompt_area",
+                placeholder="e.g., A close-up of the knight's face... or click 'Suggest Prompt' above!"
+            )
+
             if st.button("🖼️ Illustrate Scene", key="illustrate_scene_button", use_container_width=True):
                 generate_illustration(img, image_prompt)
 

@@ -7,6 +7,8 @@ def initialize_session_state():
         "builder_elements": {}, # Stores character, setting, plot, style
         "story_scenes": [],     # Stores generated text/image/audio scenes
         "story": "",
+        "suggested_image_prompt": "", # For AI-suggested illustration prompts
+        "suggested_text_prompt": "", # For AI-suggested text prompts
     }
 
     for key, val in defaults.items():

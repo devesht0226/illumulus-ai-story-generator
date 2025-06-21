@@ -28,6 +28,8 @@ def sidebar(tabs_list, tab_icons):
             st.session_state.builder_elements = {} # Reset builder elements
             st.session_state.story_scenes = []     # Reset generated scenes
             st.session_state.story = ""
+            st.session_state.suggested_text_prompt = "" # Reset suggested text prompt
+            st.session_state.suggested_image_prompt = "" # Reset suggested prompt
 
             # Navigate to the welcome tab to show the success message
             st.session_state.current_tab = "Welcome"

@@ -478,6 +478,28 @@ def _get_gallery_css() -> str:
     }
     """
 
+def _get_secondary_action_button_css() -> str:
+    """Generates CSS for secondary action buttons like 'Suggest Prompt'."""
+    # Using a Lego green for this action
+    button_color = "#00923F" # Lego Green
+    shadow_color = _darken_color(button_color, 0.35)
+    return f"""
+    /* Target the suggest prompt buttons specifically by their keys */
+    div[data-testid="stButton-suggest_prompt_button"] > button,
+    div[data-testid="stButton-suggest_text_button"] > button {{
+        background-color: {button_color};
+        color: white;
+        border: 2px solid {shadow_color};
+        box-shadow: 0 2px 0 {shadow_color};
+    }}
+    div[data-testid="stButton-suggest_prompt_button"] > button:hover,
+    div[data-testid="stButton-suggest_text_button"] > button:hover {{
+        background-color: {_darken_color(button_color, 0.1)};
+        box-shadow: 0 1px 0 {shadow_color};
+        transform: translateY(1px);
+    }}
+    """
+
 def _get_builder_summary_css(secondary_color: str) -> str:
     """Generates CSS for the builder summary panel."""
     border_color = _darken_color(secondary_color, 0.3)
@@ -633,6 +655,7 @@ def load_global_styles():
         {_get_utility_button_css()}
         {_get_animation_css()}
         {_get_gallery_css()}
+        {_get_secondary_action_button_css()}
         {_get_builder_summary_css(secondary_color)}
     </style>
     """
