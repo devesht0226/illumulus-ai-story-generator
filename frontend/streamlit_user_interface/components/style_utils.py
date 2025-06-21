@@ -603,40 +603,61 @@ def _get_welcome_page_css() -> str:
     """Generates CSS for the welcome page hero section and step cards."""
     return """
     .welcome-hero-container {
-        text-align: center;
-        padding: 2rem 0;
-        background: linear-gradient(to bottom, #FFCF00, #FFD6D6); /* Soft gradient from yellow to light red */
+        text-align: left;
+        padding: 2rem;
+        background: #F0F2F6; /* Light gray baseplate color */
+        border: 2px solid #D0D0D0;
         border-radius: 15px;
         margin-bottom: 2rem;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
     }
     .welcome-hero-container h1, .welcome-hero-container h5 {
-        color: #1B1B1B; /* Dark text for readability */
-        text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+        color: #1B1B1B;
+        text-shadow: none;
     }
     .welcome-hero-container img {
-        max-width: 80%;
-        height: auto;
         border-radius: 10px;
-        box-shadow: 0 5px 10px rgba(0,0,0,0.2);
     }
     .lego-step-card {
-        background-color: #F0F2F6; /* Light gray brick */
-        border: 2px solid #D0D0D0;
+        border: none;
         border-radius: 8px;
-        padding: 1rem;
-        margin-bottom: 1rem; /* Space between cards */
-        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        padding: 1.2rem 1rem;
+        margin-bottom: 1rem;
         transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        height: 100%; /* Ensure cards in a row have same height */
+        min-height: 220px; /* Ensure cards have same height */
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
+        color: white;
+    }
+    .lego-step-card h4, .lego-step-card p {
+        color: white;
     }
     .lego-step-card:hover {
         transform: translateY(-5px); /* Lift effect */
-        box-shadow: 0 5px 15px rgba(0,0,0,0.15); /* Stronger shadow */
+    }
+    .lego-step-card-red { background-color: #E3000B; box-shadow: 0 4px 0 #a60008; }
+    .lego-step-card-red:hover { box-shadow: 0 6px 0 #a60008; }
+
+    .lego-step-card-blue { background-color: #0055A4; box-shadow: 0 4px 0 #003363; }
+    .lego-step-card-blue:hover { box-shadow: 0 6px 0 #003363; }
+
+    .lego-step-card-green { background-color: #00923F; box-shadow: 0 4px 0 #00642b; }
+    .lego-step-card-green:hover { box-shadow: 0 6px 0 #00642b; }
+
+    .lego-step-card-yellow { background-color: #FFCF00; box-shadow: 0 4px 0 #d4ac00; }
+    .lego-step-card-yellow h4, .lego-step-card-yellow p { color: #1B1B1B; } /* Dark text for yellow */
+    .lego-step-card-yellow:hover { box-shadow: 0 6px 0 #d4ac00; }
+
+    .lego-step-card-gray { background-color: #A0A0A0; box-shadow: 0 4px 0 #7d7d7d; }
+    .lego-step-card-gray:hover { box-shadow: 0 6px 0 #7d7d7d; }
+
+    .lego-step-card p {
+        font-size: 0.9rem;
+        flex-grow: 1; /* Allows text to take up space, pushing icon/title up */
     }
     .lego-step-icon {
         font-size: 3rem; /* Large icon */
