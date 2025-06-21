@@ -22,6 +22,11 @@ def _get_lego_button_css(primary_color: str) -> str:
     """Generates CSS to make the primary sidebar button look like a Lego brick."""
     shadow_color = _darken_color(primary_color)
     return f"""
+    @keyframes pulse-shadow {{
+        0% {{ box-shadow: 0 4px 0 {shadow_color}; }}
+        50% {{ box-shadow: 0 6px 0 {shadow_color}; transform: translateY(-2px); }}
+        100% {{ box-shadow: 0 4px 0 {shadow_color}; }}
+    }}
     /* Target the first button in the sidebar for the "Lego brick" style */
     div[data-testid="stSidebar"] .stButton:first-of-type > button {{
         background-color: {primary_color};
@@ -33,10 +38,12 @@ def _get_lego_button_css(primary_color: str) -> str:
         box-shadow: 0 4px 0 {shadow_color};
         transition: all 0.1s ease-in-out;
         width: 100%;
+        animation: pulse-shadow 2.5s infinite;
     }}
     div[data-testid="stSidebar"] .stButton:first-of-type > button:hover {{
         box-shadow: 0 2px 0 {shadow_color};
         transform: translateY(2px);
+        animation: none; /* Pause animation on hover for a direct interaction feel */
     }}
     """
 
@@ -331,6 +338,22 @@ def _get_option_menu_enhancements_css() -> str:
     }
     """
 
+def _get_tooltip_css(secondary_color: str) -> str:
+    """Generates CSS to style tooltips with a Lego theme."""
+    shadow_color = _darken_color(secondary_color, 0.35)
+    return f"""
+    div[data-baseweb="tooltip"] {{
+        background-color: {secondary_color} !important;
+        color: #1B1B1B !important;
+        border: 2px solid {shadow_color} !important;
+        border-radius: 5px !important;
+        font-family: 'Legothick', sans-serif !important;
+        font-size: 14px !important;
+        box-shadow: 0 2px 0 {shadow_color} !important;
+        padding: 5px 8px !important;
+    }}
+    """
+
 def _encode_audio(audio_path: str) -> str:
     """Loads an audio file and returns it as a base64 encoded data URI."""
     try:
@@ -449,6 +472,7 @@ def load_global_styles():
         {_get_header_metric_css(secondary_color)}
         {_get_sidebar_footer_css()}
         {_get_option_menu_enhancements_css()}
+        {_get_tooltip_css(secondary_color)}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)
