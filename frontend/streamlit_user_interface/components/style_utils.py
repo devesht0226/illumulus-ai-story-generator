@@ -208,9 +208,13 @@ def _get_comic_layout_css() -> str:
         border-radius: 5px;
         padding: 1rem 1.5rem;
         color: #1B1B1B;
-        height: 100%; /* Make it fill the column height */
         position: relative;
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        /* New flex properties to vertically center content */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%; /* Make it fill the column height */
     }
     .narration-icon { /* Base style for narration icon */
         position: absolute;
@@ -235,6 +239,10 @@ def _get_comic_layout_css() -> str:
     div[data-testid="stImage"] > img {
         border-radius: 5px;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        /* New styles for better fitting */
+        object-fit: cover; /* Ensures image covers the area, cropping if necessary */
+        max-height: 450px; /* Set a max-height to prevent overly tall images */
+        width: 100%; /* Ensure it fills the container width */
     }
     """
 
