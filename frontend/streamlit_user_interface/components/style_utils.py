@@ -212,13 +212,21 @@ def _get_comic_layout_css() -> str:
         position: relative;
         box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     }
-    .narration-icon {
+    .narration-icon { /* Base style for narration icon */
         position: absolute;
         top: 5px;
         right: 10px;
         margin: 0;
         opacity: 0.6;
         font-size: 1.2rem;
+    }
+    .narration-icon.narrated { /* Style for narrated scenes */
+        opacity: 1;
+        color: #00923F; /* Lego Green for narrated */
+    }
+    .narration-icon.not-narrated { /* Style for scenes ready to narrate */
+        opacity: 0.4;
+        color: #555555; /* Dark gray for not narrated */
     }
     .comic-text-content {
         padding-top: 0.5rem;

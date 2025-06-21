@@ -1,6 +1,6 @@
 import streamlit as st
 import config
-from .ui_helpers import get_concatenated_story_text, lego_spinner
+from .ui_helpers import get_concatenated_story_text, lego_spinner, _generate_comic_layouts
 
 def generate_initial_scene(llm, builder_elements):
     """Generates the first scene of the story based on builder elements."""
@@ -32,8 +32,10 @@ def generate_initial_scene(llm, builder_elements):
             new_text += chunk
         
         if new_text:
+            st.session_state.story_scenes = [] # Clear existing scenes for initial generation
             st.session_state.story_scenes.append({"type": "text", "content": new_text})
             st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
+            _generate_comic_layouts() # Generate layouts for the new scene
             st.rerun()
 
 def construct_llm_prompt(builder_elements, current_story, user_prompt):
@@ -82,6 +84,7 @@ def add_scene_text(llm, prompt: str):
     placeholder.empty()
     st.session_state.story_scenes.append({"type": "text", "content": new_text})
     st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
+    _generate_comic_layouts() # Generate layouts for the new scene
     st.rerun()
 
 def undo_last_build():
@@ -89,6 +92,7 @@ def undo_last_build():
     if st.session_state.story_scenes:
         st.session_state.story_scenes.pop()
         st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
+        _generate_comic_layouts() # Regenerate layouts after undo
         st.rerun()
 
 @st.cache_data(show_spinner=False)
@@ -118,6 +122,7 @@ def narrate_last_scene(tts, speaker):
         with lego_spinner(f"Recording narration with {speaker}'s voice...", icon="🎤"):
             tts.synthesize_to_file(text=last_text, speaker=speaker, language="en", file_path=out_path)
         st.session_state.story_scenes[-1]["audio_path"] = out_path
+        _generate_comic_layouts() # Regenerate layouts to update narration icon status
         st.rerun()
     except Exception as e:
         st.error(f"Error narrating scene: {e}")
@@ -136,4 +141,5 @@ def generate_illustration(img, prompt: str):
     with lego_spinner("Painting a picture of your scene...", icon="🎨"):
         img_obj = img.generate_image(fallback_prompt)
         st.session_state.story_scenes.append({"type": "image", "content": img_obj})
+        _generate_comic_layouts() # Generate layouts for the new scene
         st.rerun()

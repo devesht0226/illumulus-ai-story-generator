@@ -5,6 +5,8 @@ from typing import List, Dict
 from contextlib import contextmanager
 import base64
 from pathlib import Path
+import streamlit as st # Import st for session_state
+import random # For random choices
 
 def _encode_image(image_path: str) -> str:
     """Loads an image and returns it as a base64 encoded data URI."""
@@ -63,15 +65,40 @@ def lego_spinner(text: str = "Loading...", icon: str = "assets/gifs/lego_spinner
     finally:
         spinner_placeholder.empty()
 
+def _generate_comic_layouts():
+    """
+    Generates a list of layout decisions for each block of story content.
+    This is stored in session state to ensure layouts are consistent across reruns.
+    """
+    layouts = []
+    i = 0
+    elements = st.session_state.story_scenes
+    while i < len(elements):
+        current_element = elements[i]
+        next_element = elements[i + 1] if (i + 1) < len(elements) else None
+
+        if current_element["type"] == "text" and next_element and next_element["type"] == "image":
+            # This is a text-image pair
+            layout_choice = random.choice(["text_left_image_right", "image_left_text_right"])
+            layouts.append({"type": "pair", "order": layout_choice})
+            i += 2
+        else:
+            # This is a single element (text or image)
+            content_type = current_element["type"]
+            alignment_choice = random.choice(["full", "left", "right", "center"])
+            layouts.append({"type": "single", "content_type": content_type, "alignment": alignment_choice})
+            i += 1
+    st.session_state.comic_layouts = layouts
+
 def _render_text_panel(element: Dict):
     """
     Renders a single text panel for the comic layout.
     """
     narration_status_icon = ""
     if element.get("audio_path"):
-        narration_status_icon = '<p class="narration-icon" title="Scene narrated">🎤</p>'
+        narration_status_icon = '<p class="narration-icon narrated" title="Scene narrated">🎤</p>'
     else:
-        narration_status_icon = '<p class="narration-icon" title="Ready to narrate">💬</p>'
+        narration_status_icon = '<p class="narration-icon not-narrated" title="Ready to narrate">💬</p>'
 
     # The styling is handled by the .comic-text-panel CSS class
     st.markdown(f"""
@@ -83,12 +110,17 @@ def _render_text_panel(element: Dict):
 
     if element.get("audio_path"):
         st.audio(element["audio_path"])
+    
+    if st.session_state.get("comic_layouts") and st.session_state.comic_layouts[st.session_state.get("current_comic_layout_index", 0)]["type"] == "single":
+        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
 def _render_image_panel(element: Dict):
     """
     Renders a single image panel for the comic layout.
     """
     st.image(element["content"], use_container_width=True)
+    if st.session_state.get("comic_layouts") and st.session_state.comic_layouts[st.session_state.get("current_comic_layout_index", 0)]["type"] == "single":
+        st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
 def render_comic_book_style(elements: List[Dict]):
     """
@@ -98,35 +130,81 @@ def render_comic_book_style(elements: List[Dict]):
         st.info("Your story will appear here as you build it.")
         return
 
-    i = 0
-    while i < len(elements):
-        is_last_element = (i == len(elements) - 1)
-        is_second_to_last = (i == len(elements) - 2)
+    num_blocks = 0
+    temp_i = 0
+    while temp_i < len(elements):
+        if elements[temp_i]["type"] == "text" and (temp_i + 1) < len(elements) and elements[temp_i + 1]["type"] == "image":
+            num_blocks += 1
+            temp_i += 2
+        else:
+            num_blocks += 1
+            temp_i += 1
 
-        current_element = elements[i]
-        next_element = elements[i + 1] if (i + 1) < len(elements) else None
+    if not st.session_state.get("comic_layouts") or len(st.session_state.comic_layouts) != num_blocks:
+        _generate_comic_layouts()
 
-        # Layout decision: Text followed by an Image gets a two-column layout.
-        if current_element["type"] == "text" and next_element and next_element["type"] == "image":
-            animation_class = "newly-added" if is_second_to_last else ""
+    layout_index = 0
+    element_index = 0
+    while element_index < len(elements):
+        current_layout = st.session_state.comic_layouts[layout_index]
+        
+        animation_class = ""
+        if layout_index == len(st.session_state.comic_layouts) - 1:
+            animation_class = "newly-added"
+
+        st.session_state.current_comic_layout_index = layout_index
+
+        if current_layout["type"] == "pair":
+            current_element = elements[element_index]
+            next_element = elements[element_index + 1]
             st.markdown(f'<div class="comic-row {animation_class}">', unsafe_allow_html=True)
             col1, col2 = st.columns([1, 1], gap="medium")
-            with col1:
-                _render_text_panel(current_element)
-            with col2:
-                _render_image_panel(next_element)
+            if current_layout["order"] == "text_left_image_right":
+                with col1:
+                    _render_text_panel(current_element)
+                with col2:
+                    _render_image_panel(next_element)
+            else:
+                with col1:
+                    _render_image_panel(next_element)
+                with col2:
+                    _render_text_panel(current_element)
             st.markdown('</div>', unsafe_allow_html=True)
-            i += 2 # Processed two elements
+            element_index += 2
         else:
-            # All other cases get a single-column, full-width layout.
-            animation_class = "newly-added" if is_last_element else ""
+            current_element = elements[element_index]
             st.markdown(f'<div class="comic-row {animation_class}">', unsafe_allow_html=True)
-            if current_element["type"] == "text":
-                _render_text_panel(current_element)
-            elif current_element["type"] == "image":
-                _render_image_panel(current_element)
+            
+            if current_layout["alignment"] == "full":
+                if current_element["type"] == "text":
+                    _render_text_panel(current_element)
+                elif current_element["type"] == "image":
+                    _render_image_panel(current_element)
+            elif current_layout["alignment"] == "left":
+                col1, _ = st.columns([2, 1], gap="medium")
+                with col1:
+                    if current_element["type"] == "text":
+                        _render_text_panel(current_element)
+                    elif current_element["type"] == "image":
+                        _render_image_panel(current_element)
+            elif current_layout["alignment"] == "right":
+                _, col2 = st.columns([1, 2], gap="medium")
+                with col2:
+                    if current_element["type"] == "text":
+                        _render_text_panel(current_element)
+                    elif current_element["type"] == "image":
+                        _render_image_panel(current_element)
+            elif current_layout["alignment"] == "center":
+                _, col_center, _ = st.columns([1, 2, 1], gap="medium")
+                with col_center:
+                    if current_element["type"] == "text":
+                        _render_text_panel(current_element)
+                    elif current_element["type"] == "image":
+                        _render_image_panel(current_element)
             st.markdown('</div>', unsafe_allow_html=True)
-            i += 1 # Processed one element
+            element_index += 1
+        layout_index += 1
+    st.session_state.current_comic_layout_index = 0
 
 def get_concatenated_story_text(elements: List[Dict]) -> str:
     """
