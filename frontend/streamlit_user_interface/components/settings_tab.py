@@ -1,9 +1,20 @@
 import streamlit as st
 import config
 from image_client import WebisAPI
+from core.theme_manager import load_available_themes, apply_theme, get_current_theme_name
 
 def render_settings():
     st.header("⚙️ Settings") # No changes needed in this file
+
+    with st.expander("🎨 Theme & Appearance", expanded=True):
+        available_themes = load_available_themes()
+        theme_names = list(available_themes.keys())
+        current_theme = get_current_theme_name()
+        
+        selected_theme = st.selectbox("Select a Color Theme", options=theme_names, index=theme_names.index(current_theme) if current_theme in theme_names else 0)
+        if selected_theme != current_theme:
+            apply_theme(selected_theme)
+            st.rerun()
 
     with st.expander("LLM Configuration"):
         endpoint = st.text_input("Endpoint", value=config.get_setting("llm_endpoint"))

@@ -625,11 +625,16 @@ def _get_welcome_page_css() -> str:
         padding: 1rem;
         margin-bottom: 1rem; /* Space between cards */
         box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
         height: 100%; /* Ensure cards in a row have same height */
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
+    }
+    .lego-step-card:hover {
+        transform: translateY(-5px); /* Lift effect */
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15); /* Stronger shadow */
     }
     .lego-step-icon {
         font-size: 3rem; /* Large icon */

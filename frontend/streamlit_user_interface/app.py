@@ -21,6 +21,7 @@ from components.scene_tab import render_scene
 from components.feedback_tab import render_feedback
 from components.settings_tab import render_settings
 from components.style_utils import load_global_styles
+from core.theme_manager import apply_theme, get_current_theme_name
 
 
 # Tabs
@@ -47,24 +48,6 @@ ICON_PATHS = {
 
 TAB_ICONS = {name: load_icon(path) for name, path in ICON_PATHS.items()}
 
-def load_theme_settings():
-    """
-    Loads theme settings from .streamlit/config.toml into session state
-    to make them accessible to the Python backend.
-    """
-    try:
-        config_path = Path(__file__).parent / ".streamlit" / "config.toml"
-        if config_path.is_file():
-            config = toml.load(config_path)
-            if "theme" in config:
-                st.session_state.settings = config["theme"]
-    except Exception as e:
-        st.error(f"Error loading theme from config.toml: {e}")
-    finally:
-        if "settings" not in st.session_state:
-            # Provide a fallback dictionary if loading fails or file doesn't exist
-            st.session_state.settings = {"primaryColor": "#E3000B"}
-
 def main():
     initialize_session_state()  # 👈 Required to set default session keys
     # Initialize session state keys if they don't exist
@@ -72,8 +55,9 @@ def main():
         st.session_state.current_tab = TABS[0]  # Default to the first tab
     if "builder_elements" not in st.session_state: # Ensure builder elements are initialized
         st.session_state.builder_elements = {}
-    if "settings" not in st.session_state:
-        load_theme_settings()
+    
+    # Apply the currently selected theme to ensure colors are set in session_state
+    apply_theme(get_current_theme_name())
 
     # Load and inject all custom CSS styles globally
     load_global_styles()

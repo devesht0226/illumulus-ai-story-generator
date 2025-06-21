@@ -10,6 +10,7 @@ def initialize_session_state():
         "suggested_image_prompt": "", # For AI-suggested illustration prompts
         "suggested_text_prompt": "", # For AI-suggested text prompts
         "comic_layouts": [],    # Stores layout decisions for comic panels # Removed: "print_trigger": False, # For triggering the print dialog
+        "selected_theme": "Lego Classic", # Default theme name
         "captured_photo": None, # Stores the bytes of the captured photo
         "user_age": None,       # Stores the detected/confirmed age
         "user_sex": None,       # Stores the detected/confirmed sex
