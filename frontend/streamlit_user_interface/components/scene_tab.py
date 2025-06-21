@@ -4,7 +4,7 @@ import streamlit as st
 from llm_client import LLMClient
 from image_client import WebisImageClient
 from tts_client import CoquiTTSClient
-from utils.ui_helpers import render_story_blog_style
+from utils.ui_helpers import render_comic_book_style
 from utils.scene_helpers import (
     generate_initial_scene,
     add_scene_text,
@@ -48,7 +48,7 @@ def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
             if st.button("↩️ Undo Last Build", use_container_width=True, disabled=not st.session_state.story_scenes, help="Remove the last generated story block.", key="undo_button"):
                 undo_last_build()
 
-        render_story_blog_style(st.session_state.story_scenes)
+        render_comic_book_style(st.session_state.story_scenes)
 
         st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
         st.subheader("Creator's Toolkit")

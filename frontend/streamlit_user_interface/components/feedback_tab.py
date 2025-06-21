@@ -1,6 +1,6 @@
 import streamlit as st
 import database
-from utils.ui_helpers import render_story_blog_style
+from utils.ui_helpers import render_comic_book_style
 from .style_utils import get_lego_separator_html
 
 def render_feedback():
@@ -16,7 +16,7 @@ def render_feedback():
     # --- Story Review Section ---
     if st.session_state.get("story_scenes"):
         with st.expander("🔍 Review Your Story", expanded=False):
-            render_story_blog_style(st.session_state.story_scenes)
+            render_comic_book_style(st.session_state.story_scenes)
     else:
         st.info("You haven't built any story scenes yet. Go to the 'Scene' tab to get started!")
 

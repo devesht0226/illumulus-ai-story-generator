@@ -196,19 +196,37 @@ def _get_separator_css() -> str:
     }
     """
 
-def _get_story_block_css() -> str:
-    """Enhances the styling of bordered containers to look more like Lego bricks."""
+def _get_comic_layout_css() -> str:
+    """Generates CSS for the comic book story layout."""
     return """
-    /* Target the bordered container Streamlit creates (for images) and custom text blocks */
-    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div,
-    .story-text-block {
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        transition: box-shadow 0.2s ease-in-out, transform 0.2s ease-in-out;
+    .comic-row {
+        margin-bottom: 2rem; /* Space between rows of panels */
     }
-    div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] > div:hover,
-    .story-text-block:hover {
+    .comic-text-panel {
+        background-color: #FFFBEA; /* Light yellow, like a caption box */
+        border: 2px solid #FADF78;
+        border-radius: 5px;
+        padding: 1rem 1.5rem;
+        color: #1B1B1B;
+        height: 100%; /* Make it fill the column height */
+        position: relative;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .narration-icon {
+        position: absolute;
+        top: 5px;
+        right: 10px;
+        margin: 0;
+        opacity: 0.6;
+        font-size: 1.2rem;
+    }
+    .comic-text-content {
+        padding-top: 0.5rem;
+    }
+    /* Style for the image panels */
+    div[data-testid="stImage"] > img {
+        border-radius: 5px;
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        transform: translateY(-2px); /* Subtle lift */
     }
     """
 
@@ -642,7 +660,7 @@ def load_global_styles():
         {_get_expander_css(secondary_color)}
         {_get_separator_css()}
         {_get_text_input_css(input_bg_color, primary_color)}
-        {_get_story_block_css()}
+        {_get_comic_layout_css()}
         {_get_slider_css(primary_color)}
         {_get_tabs_css(secondary_color)}
         {_get_selectbox_css(input_bg_color)}

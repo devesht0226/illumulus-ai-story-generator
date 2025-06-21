@@ -6,23 +6,6 @@ from contextlib import contextmanager
 import base64
 from pathlib import Path
 
-# Duplicated from style_utils to avoid circular import
-def _darken_color(hex_color: str, amount: float = 0.2) -> str:
-    """Darkens a hex color by a given amount."""
-    hex_color = hex_color.lstrip('#')
-    if len(hex_color) == 3:
-        hex_color = "".join([c*2 for c in hex_color])
-    
-    if len(hex_color) != 6:
-        return "#555555"
-
-    try:
-        rgb = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
-        darker_rgb = tuple(max(0, int(c * (1 - amount))) for c in rgb)
-        return f"#{darker_rgb[0]:02x}{darker_rgb[1]:02x}{darker_rgb[2]:02x}"
-    except ValueError:
-        return "#555555"
-
 def _encode_image(image_path: str) -> str:
     """Loads an image and returns it as a base64 encoded data URI."""
     try:
@@ -80,59 +63,70 @@ def lego_spinner(text: str = "Loading...", icon: str = "assets/gifs/lego_spinner
     finally:
         spinner_placeholder.empty()
 
-def render_story_blog_style(elements: List[Dict]):
+def _render_text_panel(element: Dict):
     """
-    Renders a list of story elements as visually distinct 'story blocks'
-    with alternating background colors for text.
-    
-    Args:
-        elements (List[Dict]): A list of story elements with keys: "type", "content", optionally "audio_path".
+    Renders a single text panel for the comic layout.
+    """
+    narration_status_icon = ""
+    if element.get("audio_path"):
+        narration_status_icon = '<p class="narration-icon" title="Scene narrated">🎤</p>'
+    else:
+        narration_status_icon = '<p class="narration-icon" title="Ready to narrate">💬</p>'
+
+    # The styling is handled by the .comic-text-panel CSS class
+    st.markdown(f"""
+    <div class="comic-text-panel">
+        {narration_status_icon}
+        <div class="comic-text-content">{element["content"]}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if element.get("audio_path"):
+        st.audio(element["audio_path"])
+
+def _render_image_panel(element: Dict):
+    """
+    Renders a single image panel for the comic layout.
+    """
+    st.image(element["content"], use_container_width=True)
+
+def render_comic_book_style(elements: List[Dict]):
+    """
+    Renders story elements in a dynamic, comic-book-style layout.
     """
     if not elements:
         st.info("Your story will appear here as you build it.")
         return
 
-    # Pastel versions of classic Lego colors
-    lego_colors = [
-        "#FFD6D6", # Light Red
-        "#D6E4FF", # Light Blue
-        "#D6FFD6", # Light Green
-        "#FFFFD6", # Light Yellow
-    ]
-    text_color = "#1B1B1B" # Dark gray for readability
-    color_index = 0
+    i = 0
+    while i < len(elements):
+        is_last_element = (i == len(elements) - 1)
+        is_second_to_last = (i == len(elements) - 2)
 
-    for i, element in enumerate(elements):
-        # Add a class to the last element for a "fade-in" animation
-        animation_class = "newly-added" if i == len(elements) - 1 else ""
+        current_element = elements[i]
+        next_element = elements[i + 1] if (i + 1) < len(elements) else None
 
-        if element["type"] == "text":
-            bg_color = lego_colors[color_index % len(lego_colors)]
-            border_color = _darken_color(bg_color, 0.2)
-            color_index += 1 # Only increment color for text blocks
-
-            narration_status_icon = ""
-            if element.get("audio_path"):
-                narration_status_icon = '<p style="float: right; margin: -10px 0 0 0; opacity: 0.7;" title="Scene narrated">🎤</p>'
-            else:
-                narration_status_icon = '<p style="float: right; margin: -10px 0 0 0; opacity: 0.5;" title="Ready to narrate">💬</p>'
-
-            st.markdown(f"""
-            <div class="{animation_class} story-text-block" style="background-color: {bg_color}; border: 2px solid {border_color}; border-radius: 5px; padding: 1rem; margin-bottom: 1rem; color: {text_color}; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
-                {narration_status_icon}
-                <div style="padding-top: 0.5rem;">{element["content"]}</div>
-            </div>
-            """, unsafe_allow_html=True)
-
-            if element.get("audio_path"):
-                st.audio(element["audio_path"])
-
-        elif element["type"] == "image":
-            # For images, we wrap the container in a div to apply the animation.
-            st.markdown(f'<div class="{animation_class}">', unsafe_allow_html=True)
-            with st.container(border=True): # border=True gives it the nice blocky look, use_container_width fills the column
-                st.image(element["content"], use_container_width=True)
+        # Layout decision: Text followed by an Image gets a two-column layout.
+        if current_element["type"] == "text" and next_element and next_element["type"] == "image":
+            animation_class = "newly-added" if is_second_to_last else ""
+            st.markdown(f'<div class="comic-row {animation_class}">', unsafe_allow_html=True)
+            col1, col2 = st.columns([1, 1], gap="medium")
+            with col1:
+                _render_text_panel(current_element)
+            with col2:
+                _render_image_panel(next_element)
             st.markdown('</div>', unsafe_allow_html=True)
+            i += 2 # Processed two elements
+        else:
+            # All other cases get a single-column, full-width layout.
+            animation_class = "newly-added" if is_last_element else ""
+            st.markdown(f'<div class="comic-row {animation_class}">', unsafe_allow_html=True)
+            if current_element["type"] == "text":
+                _render_text_panel(current_element)
+            elif current_element["type"] == "image":
+                _render_image_panel(current_element)
+            st.markdown('</div>', unsafe_allow_html=True)
+            i += 1 # Processed one element
 
 def get_concatenated_story_text(elements: List[Dict]) -> str:
     """
