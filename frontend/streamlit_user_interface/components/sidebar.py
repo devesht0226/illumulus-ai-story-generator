@@ -57,6 +57,6 @@ def sidebar(tabs_list, tab_icons):
 
         # --- Sidebar Footer ---
         st.markdown(
-            '<div style="text-align: center; font-size: 0.8em; color: #888; padding-top: 50px;">ILLUMULS v1.0</div>',
+            '<div class="lego-footer">ILLUMULS v1.0</div>',
             unsafe_allow_html=True
         )

@@ -180,6 +180,57 @@ def _get_font_css() -> str:
     }
     """
 
+def _get_header_metric_css(secondary_color: str) -> str:
+    """Generates CSS to style the st.metric component like a Lego block."""
+    shadow_color = _darken_color(secondary_color, 0.35)
+    return f"""
+    div[data-testid="stMetric"] {{
+        background-color: {secondary_color};
+        border: 2px solid {shadow_color};
+        border-radius: 5px;
+        padding: 10px 15px;
+        text-align: center;
+        box-shadow: 0 2px 0 {shadow_color};
+        color: #1B1B1B; /* Ensure text inside is dark */
+    }}
+    /* Target the label inside the metric */
+    div[data-testid="stMetric"] > div > div:nth-child(1) {{
+        color: #1B1B1B;
+    }}
+    /* Target the value inside the metric */
+    div[data-testid="stMetric"] > div > div:nth-child(2) p {{
+        color: #1B1B1B;
+        font-size: 2.5rem; /* Make the number bigger */
+        font-weight: bold;
+    }}
+    """
+
+def _get_sidebar_footer_css() -> str:
+    """Generates CSS to style the sidebar footer like a Lego tile."""
+    return """
+    .lego-footer {
+        background-color: #F0F2F6; /* Light gray tile */
+        border: 2px solid #D0D0D0;
+        border-radius: 5px;
+        padding: 8px;
+        text-align: center;
+        font-size: 0.8em;
+        color: #555;
+        font-weight: bold;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        margin-top: 50px; /* Give it some space from the nav */
+    }
+    """
+
+def _get_option_menu_enhancements_css() -> str:
+    """Adds extra CSS for the option menu that can't be done via the styles dict."""
+    return """
+    /* Add a subtle 'push' effect on hover for nav links */
+    ul[role="menu"] li a[role="menuitem"]:hover {
+        transform: translateX(3px);
+    }
+    """
+
 def _encode_audio(audio_path: str) -> str:
     """Loads an audio file and returns it as a base64 encoded data URI."""
     try:
@@ -265,6 +316,7 @@ def get_option_menu_styles() -> dict:
         "nav-link": {
             "font-size": "16px",
             "text-align": "left",
+            "transition": "transform 0.1s ease-in-out", # Add transition for hover effect
             "margin":"5px 0",
             "--hover-color": "#F0F2F6"
         },
@@ -292,6 +344,9 @@ def load_global_styles():
         {_get_story_block_css()}
         {_get_slider_css(primary_color)}
         {_get_tabs_css(secondary_color)}
+        {_get_header_metric_css(secondary_color)}
+        {_get_sidebar_footer_css()}
+        {_get_option_menu_enhancements_css()}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)
