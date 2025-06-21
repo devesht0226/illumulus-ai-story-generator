@@ -38,7 +38,7 @@ def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
     with cols[0]:
         st.subheader("Your Story So Far")
     with cols[1]:
-        if st.button("↩️ Undo Last Build", use_container_width=True, disabled=not st.session_state.story_scenes, help="Remove the last generated story block."):
+        if st.button("↩️ Undo Last Build", use_container_width=True, disabled=not st.session_state.story_scenes, help="Remove the last generated story block.", key="undo_button"):
             undo_last_build()
 
     render_story_blog_style(st.session_state.story_scenes)

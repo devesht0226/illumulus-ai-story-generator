@@ -354,6 +354,72 @@ def _get_tooltip_css(secondary_color: str) -> str:
     }}
     """
 
+def _get_scrollbar_css(primary_color: str) -> str:
+    """Generates CSS to style the scrollbar with a Lego theme."""
+    shadow_color = _darken_color(primary_color, 0.3)
+    return f"""
+    /* Works on Firefox */
+    * {{
+        scrollbar-width: thin;
+        scrollbar-color: {primary_color} #F0F2F6;
+    }}
+
+    /* Works on Chrome, Edge, and Safari */
+    ::-webkit-scrollbar {{
+        width: 12px;
+    }}
+    ::-webkit-scrollbar-track {{
+        background: #F0F2F6;
+        border-radius: 10px;
+    }}
+    ::-webkit-scrollbar-thumb {{
+        background-color: {primary_color};
+        border-radius: 10px;
+        border: 3px solid #F0F2F6;
+    }}
+    ::-webkit-scrollbar-thumb:hover {{
+        background-color: {shadow_color};
+    }}
+    """
+
+def _get_utility_button_css() -> str:
+    """Generates CSS to style utility buttons like 'Undo' differently."""
+    # Using a more neutral Lego color like blue for utility actions
+    button_color = "#0055A4" # Lego Blue
+    shadow_color = _darken_color(button_color, 0.35)
+    return f"""
+    /* Target the undo button specifically by its key */
+    div[data-testid="stButton-undo_button"] > button {{
+        background-color: {button_color};
+        color: white;
+        border: 2px solid {shadow_color};
+        box-shadow: 0 2px 0 {shadow_color};
+    }}
+    div[data-testid="stButton-undo_button"] > button:hover {{
+        background-color: {_darken_color(button_color, 0.1)};
+        box-shadow: 0 1px 0 {shadow_color};
+        transform: translateY(1px);
+    }}
+    div[data-testid="stButton-undo_button"] > button:disabled {{
+        background-color: #A0A0A0;
+        color: #D0D0D0;
+        border-color: #808080;
+        box-shadow: none;
+    }}
+    """
+
+def _get_animation_css() -> str:
+    """Generates CSS for animations like fade-in."""
+    return """
+    @keyframes fade-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .newly-added {
+        animation: fade-in 0.5s ease-out;
+    }
+    """
+
 def _encode_audio(audio_path: str) -> str:
     """Loads an audio file and returns it as a base64 encoded data URI."""
     try:
@@ -473,6 +539,9 @@ def load_global_styles():
         {_get_sidebar_footer_css()}
         {_get_option_menu_enhancements_css()}
         {_get_tooltip_css(secondary_color)}
+        {_get_scrollbar_css(primary_color)}
+        {_get_utility_button_css()}
+        {_get_animation_css()}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)

@@ -102,7 +102,10 @@ def render_story_blog_style(elements: List[Dict]):
     text_color = "#1B1B1B" # Dark gray for readability
     color_index = 0
 
-    for element in elements:
+    for i, element in enumerate(elements):
+        # Add a class to the last element for a "fade-in" animation
+        animation_class = "newly-added" if i == len(elements) - 1 else ""
+
         if element["type"] == "text":
             bg_color = lego_colors[color_index % len(lego_colors)]
             border_color = _darken_color(bg_color, 0.2)
@@ -115,7 +118,7 @@ def render_story_blog_style(elements: List[Dict]):
                 narration_status_icon = '<p style="float: right; margin: -10px 0 0 0; opacity: 0.5;" title="Ready to narrate">💬</p>'
 
             st.markdown(f"""
-            <div style="background-color: {bg_color}; border: 2px solid {border_color}; border-radius: 5px; padding: 1rem; margin-bottom: 1rem; color: {text_color}; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+            <div class="{animation_class}" style="background-color: {bg_color}; border: 2px solid {border_color}; border-radius: 5px; padding: 1rem; margin-bottom: 1rem; color: {text_color}; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
                 {narration_status_icon}
                 <div style="padding-top: 0.5rem;">{element["content"]}</div>
             </div>
@@ -125,8 +128,11 @@ def render_story_blog_style(elements: List[Dict]):
                 st.audio(element["audio_path"])
 
         elif element["type"] == "image":
-            with st.container(border=True):
+            # For images, we wrap the container in a div to apply the animation.
+            st.markdown(f'<div class="{animation_class}">', unsafe_allow_html=True)
+            with st.container(border=True): # border=True gives it the nice blocky look
                 st.image(element["content"], use_column_width=True)
+            st.markdown('</div>', unsafe_allow_html=True)
 
 def get_concatenated_story_text(elements: List[Dict]) -> str:
     """
