@@ -260,14 +260,21 @@ def _get_font_css() -> str:
     NOTE: The user must place the font file in 'static/Legothick.ttf'
     relative to the main app.py file.
     """
-    return """
-    @font-face {
+    font_path = "static/Legothick.ttf"
+    font_data_uri = _encode_font(font_path)
+
+    if not font_data_uri:
+        # Fallback if font is not found, so the app doesn't break.
+        return "/* Font file not found at static/Legothick.ttf */"
+
+    return f"""
+    @font-face {{
         font-family: 'Legothick';
-        src: url('static/Legothick.ttf') format('truetype');
-    }
-    h1, h2, h3, .stButton > button, div[data-testid="stExpander"] > details > summary {
+        src: url('{font_data_uri}') format('truetype');
+    }}
+    h1, h2, h3, .stButton > button, div[data-testid="stExpander"] > details > summary {{
         font-family: 'Legothick', sans-serif !important;
-    }
+    }}
     """
 
 def _get_checkbox_radio_css(primary_color: str) -> str:
@@ -743,6 +750,19 @@ def _get_app_background_css() -> str:
         background-image: url('{noise_svg}');
     }}
     """
+
+def _encode_font(font_path: str) -> str:
+    """Loads a font file and returns it as a base64 encoded data URI."""
+    try:
+        path = Path(font_path)
+        # Determine mime type from file extension (e.g., 'ttf')
+        mime_type = f"font/{path.suffix.lstrip('.')}"
+        with open(path, "rb") as f:
+            data = base64.b64encode(f.read()).decode("utf-8")
+        return f"data:{mime_type};base64,{data}"
+    except (FileNotFoundError, OSError):
+        # Don't raise an error, just return empty so we can have a fallback.
+        return ""
 
 def _encode_audio(audio_path: str) -> str:
     """Loads an audio file and returns it as a base64 encoded data URI."""

@@ -27,10 +27,14 @@ from core.theme_manager import apply_theme, get_current_theme_name
 # Tabs
 TABS = ["Welcome", "Builder", "Scene", "Feedback", "Settings"]
 
+# Get the absolute path to the directory containing this script
+APP_DIR = Path(__file__).parent
+
 def load_icon(path: str) -> str:
     """Loads an icon from a local file and returns it as a base64-encoded data URI."""
     try:
-        with open(path, "rb") as f:
+        # Construct an absolute path to the icon to ensure it's always found
+        with open(APP_DIR / path, "rb") as f:
             data = base64.b64encode(f.read()).decode("utf-8")
         return f"data:image/png;base64,{data}"
     except FileNotFoundError:
