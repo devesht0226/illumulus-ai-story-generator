@@ -114,7 +114,9 @@ def _generate_comic_layouts():
                 [0.5, 1.5],   # Very dramatic difference
                 [1.5, 0.5],   # Very dramatic difference
             ])
-            layouts.append({"type": "pair", "order": order_choice, "ratios": ratios_choice})
+            # Add a chance for a special layout style to break the grid
+            style_variant = random.choice([None, None, "offset_vertical"]) # ~33% chance
+            layouts.append({"type": "pair", "order": order_choice, "ratios": ratios_choice, "style_variant": style_variant})
             i += 2
         else:
             # This is a single element (text or image)
@@ -218,7 +220,12 @@ def render_comic_book_style(elements: List[Dict]):
             text_color = _get_contrasting_text_color(panel_color)
             current_element = elements[element_index]
             next_element = elements[element_index + 1]
-            st.markdown(f'<div class="comic-row {animation_class}" style="--panel-color: {panel_color}; --text-color: {text_color};">', unsafe_allow_html=True)
+            
+            style_class = ""
+            if current_layout.get("style_variant") == "offset_vertical":
+                style_class = "comic-row-offset"
+
+            st.markdown(f'<div class="comic-row {animation_class} {style_class}" style="--panel-color: {panel_color}; --text-color: {text_color};">', unsafe_allow_html=True)
             col1, col2 = st.columns(current_layout["ratios"], gap="small") # Use dynamic ratios
             if current_layout["order"] == "text_left_image_right":
                 with col1:

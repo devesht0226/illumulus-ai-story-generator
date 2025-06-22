@@ -215,8 +215,20 @@ def _get_separator_css() -> str:
 def _get_comic_layout_css() -> str:
     """Generates CSS for the comic book story layout."""
     return """
+    /* Add padding to rows to prevent vertically offset panels from being clipped */
     .comic-row {
         margin-bottom: 1.5rem; /* Space between rows of panels */
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+    /* --- New styles for dynamic, "angled" panel effect --- */
+    .comic-row-offset > [data-testid="stHorizontalBlock"] > div:nth-child(1) {
+        transform: translateY(-15px);
+        transition: transform 0.4s ease-out;
+    }
+    .comic-row-offset > [data-testid="stHorizontalBlock"] > div:nth-child(2) {
+        transform: translateY(15px);
+        transition: transform 0.4s ease-out;
     }
     .comic-text-panel {
         background-color: #FFFADD; /* Classic comic narration box color */
