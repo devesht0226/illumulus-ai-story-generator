@@ -104,11 +104,15 @@ def _generate_comic_layouts():
             order_choice = random.choice(["text_left_image_right", "image_left_text_right"])
             # Introduce varied column ratios for pairs
             ratios_choice = random.choice([
-                [1, 1],         # Equal
-                [0.7, 1.3],     # Text smaller, Image larger
-                [1.3, 0.7],     # Text larger, Image smaller
-                [0.6, 1.4],     # Text much smaller, Image much larger
-                [1.4, 0.6]      # Text much larger, Image much smaller
+                [1, 1],       # Equal
+                [0.8, 1.2],   # Subtle variation
+                [1.2, 0.8],   # Subtle variation
+                [0.7, 1.3],   # Noticeable difference
+                [1.3, 0.7],   # Noticeable difference
+                [0.6, 1.4],   # Strong difference
+                [1.4, 0.6],   # Strong difference
+                [0.5, 1.5],   # Very dramatic difference
+                [1.5, 0.5],   # Very dramatic difference
             ])
             layouts.append({"type": "pair", "order": order_choice, "ratios": ratios_choice})
             i += 2
