@@ -17,7 +17,7 @@ def header():
 
         cols = st.columns([2, 1, 1, 1])
         with cols[0]:
-            st.title("ILLUMULS Storytelling Studio")
+            st.title("ILLUMULUS Storytelling Studio")
         with cols[1]:
             st.metric("Total Stories", database.count_stories())
         with cols[2]:
@@ -27,7 +27,7 @@ def header():
     else: # Default header for when no session is active
         cols = st.columns([3, 1])
         with cols[0]:
-            st.title("ILLUMULS Storytelling Studio")
+            st.header("ILLUMULUS Storytelling Studio")
         with cols[1]:
             st.metric("Total Stories", database.count_stories())
 

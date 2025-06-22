@@ -34,7 +34,7 @@ def sidebar(tabs_list, tab_icons):
             st.session_state.captured_photo = None # Reset captured photo
             st.session_state.user_age = None       # Reset user age
             st.session_state.user_sex = None       # Reset user sex
-            # Removed: st.session_state.print_trigger = False # Reset print trigger
+            
 
             # Navigate to the welcome tab to show the success message
             st.session_state.current_tab = "Welcome"
@@ -45,7 +45,7 @@ def sidebar(tabs_list, tab_icons):
             with st.expander("Session Info"):
                 st.success(f"Active Session:\n`{st.session_state.session_id[:8]}...`")
         else:
-            st.info("Click 'Start Building' to begin your story.")
+            st.info("Click 'Start Building' to kick off your story adventure.")
 
         st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
 

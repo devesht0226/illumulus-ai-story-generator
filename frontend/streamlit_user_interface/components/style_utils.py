@@ -291,6 +291,8 @@ def _get_font_css() -> str:
     }}
     """
 
+
+
 def _get_checkbox_radio_css(primary_color: str) -> str:
     """Generates CSS to style st.checkbox and st.radio to look like Lego studs/bricks."""
     shadow_color = _darken_color(primary_color, 0.3)
@@ -860,24 +862,57 @@ def get_lego_separator_html() -> str:
         <div class="lego-stud yellow"></div>
     </div>"""
 
+# def get_option_menu_styles() -> dict:
+#     """Generates the style dictionary for the streamlit-option-menu component."""
+#     settings = st.session_state.get("settings", {})
+#     primary_color = settings.get("primaryColor", "#E3000B")
+#     return {
+#         "container": {"padding": "0!important", "background-color": "transparent"},
+#         "icon": {"font-size": "22px"},
+#         "nav-link": {
+#             "font-size": "16px",
+#             "text-align": "left",
+#             "transition": "transform 0.1s ease-in-out", # Add transition for hover effect
+#             "margin":"5px 0",
+#             "--hover-color": "#F0F2F6"
+#         },
+#         "nav-link-selected": {
+#             "background-color": primary_color,
+#             "border": f"2px solid {_darken_color(primary_color)}",
+#             "border-radius": "5px",
+#         },
+#     }
+
 def get_option_menu_styles() -> dict:
-    """Generates the style dictionary for the streamlit-option-menu component."""
+    """Generates a Lego-inspired style dictionary for the streamlit-option-menu component."""
     settings = st.session_state.get("settings", {})
     primary_color = settings.get("primaryColor", "#E3000B")
+    hover_color = "#F0F2F6"
+
     return {
-        "container": {"padding": "0!important", "background-color": "transparent"},
-        "icon": {"font-size": "22px"},
+        "container": {
+            "padding": "0!important",
+            "background-color": "transparent"
+        },
+        "icon": {
+            "font-size": "22px",
+            "color": "#555"
+        },
         "nav-link": {
             "font-size": "16px",
             "text-align": "left",
-            "transition": "transform 0.1s ease-in-out", # Add transition for hover effect
-            "margin":"5px 0",
-            "--hover-color": "#F0F2F6"
+            "margin": "6px 0",
+            "padding": "8px 12px",
+            "border-radius": "4px",
+            "transition": "all 0.2s ease-in-out",
+            "--hover-color": hover_color,
         },
         "nav-link-selected": {
             "background-color": primary_color,
             "border": f"2px solid {_darken_color(primary_color)}",
-            "border-radius": "5px",
+            "border-radius": "6px",
+            "color": "white",
+            "box-shadow": "0 2px 5px rgba(0,0,0,0.15)",
         },
     }
 

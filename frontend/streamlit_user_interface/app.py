@@ -10,7 +10,7 @@ st.set_page_config(
     layout="wide",    ## centered, wide
     initial_sidebar_state="auto",  ### auto, collapsed, expanded
     page_icon="assets/images/lego_welcome.png"
-
+    
 )
 
 # Client loaders

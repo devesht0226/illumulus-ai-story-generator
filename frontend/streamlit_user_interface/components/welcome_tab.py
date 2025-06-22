@@ -10,15 +10,18 @@ def render_welcome():
     # Check if a new session was just created to show a success message
     if "session_id" in st.session_state:
         st.success("Your new session is ready! Let's start building your story.")
+        
+        
 
     # --- Hero Section ---
     st.markdown('<div class="welcome-hero-container">', unsafe_allow_html=True)
     col1, col2 = st.columns([1.5, 1], gap="large")
     with col1:
         st.title("Welcome to the ILLUMULS Storytelling Studio!")
-        st.markdown("##### Where your imagination builds worlds, one brick at a time.")
-        st.markdown("Ready to create? Click the **'Start Building'** button in the sidebar to begin a new session and unlock the builder's workshop. Follow the steps below to bring your story to life!")
-
+        st.subheader("##### Where your imagination builds worlds, one brick at a time.")
+        st.subheader("Ready to create? Click the **'Start Building'** button in the sidebar to begin a new session and unlock the builder's workshop. Follow the steps below to bring your story to life!")
+        lego_story_tile = Path("assets/images/lego_story_tile.png")
+        st.image(str(lego_story_tile), width=1200)
     with col2:
         hero_image_path = Path("assets/images/lego_hero.gif")
         if hero_image_path.is_file():

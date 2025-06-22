@@ -6,7 +6,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "llm_endpoint": "https://llm.srv.webis.de/api/chat", # No changes needed in this file
     "llm_model": "default",
     "llm_temperature": 0.7,
-    "llm_max_tokens": 100,
+    "llm_max_tokens": 50,
     "tts_model_name": "tts_models/multilingual/multi-dataset/xtts_v2",
     # New settings for the builder tab
     "available_themes": ["Haunted Mansion", "Time Travel", "Magic", "Sci-Fi", "Lost World", "Cyberpunk Dystopia"],
