@@ -138,8 +138,17 @@ def generate_illustration(img, prompt: str):
         st.warning("Cannot generate image without some text.")
         return
 
-    with lego_spinner("Painting a picture of your scene...", icon="🎨"):
-        img_obj = img.generate_image(fallback_prompt)
-        st.session_state.story_scenes.append({"type": "image", "content": img_obj})
-        _generate_comic_layouts() # Generate layouts for the new scene
-        st.rerun()
+    # Get the selected style from config
+    image_style = config.get_setting("default_image_style")
+
+    print(f"🎨 [DEBUG-1] Generating illustration with prompt: '{fallback_prompt}' and style: '{image_style}'")
+
+    try:
+        with lego_spinner("Painting a picture of your scene...", icon="🎨"):
+            img_obj = img.generate_image(fallback_prompt, style=image_style)
+            st.session_state.story_scenes.append({"type": "image", "content": img_obj})
+            _generate_comic_layouts() # Generate layouts for the new scene
+            st.rerun()
+    except (ValueError, IOError) as e:
+        st.error(f"🎨 Could not generate illustration: {e}")
+        st.error("This might be due to a temporary issue with the image generation service. Please try again.")

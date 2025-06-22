@@ -34,6 +34,24 @@ def render_settings():
             config.update_setting("tts_model_name", tts_model)
             st.success("TTS settings updated.")
 
-    st.subheader("Image Generation Settings (Informational)")
-    st.markdown(f"- **Default API URL:** `{WebisAPI.url}`")
-    st.markdown(f"- **Fallback URL:** `{WebisAPI.fallback}`")
+    with st.expander("🖼️ Image Generation Settings"):
+        st.markdown("Configure the global style for image generation. This will be added to all illustration prompts.")
+        
+        available_styles = config.get_setting("available_image_styles", [])
+        current_style = config.get_setting("default_image_style", "(None)")
+        
+        selected_style = st.selectbox(
+            "Global Image Style",
+            options=available_styles,
+            index=available_styles.index(current_style) if current_style in available_styles else 0,
+            help="This style will be automatically appended to your illustration prompts."
+        )
+        
+        if selected_style != current_style:
+            config.update_setting("default_image_style", selected_style)
+            st.success(f"Image style set to: **{selected_style}**")
+
+        st.markdown("---")
+        st.markdown("##### API Info (Informational)")
+        st.markdown(f"- **Default API URL:** `{WebisAPI.url}`")
+        st.markdown(f"- **Fallback URL:** `{WebisAPI.fallback}`")
