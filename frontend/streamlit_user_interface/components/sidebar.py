@@ -81,6 +81,6 @@ def sidebar(tabs_list, tab_icons):
 
         # --- Sidebar Footer ---
         st.markdown(
-            '<div class="lego-footer">ILLUMULUS v1.0</div>',
+            '<div class="lego-footer">🧰 ILLUMULUS v1.0</div>',
             unsafe_allow_html=True
         )
