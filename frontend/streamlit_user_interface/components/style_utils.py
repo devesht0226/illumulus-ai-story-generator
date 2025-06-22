@@ -219,8 +219,8 @@ def _get_comic_layout_css() -> str:
         margin-bottom: 1.5rem; /* Space between rows of panels */
     }
     .comic-text-panel {
-        background-color: var(--panel-color); /* Use the dynamic color */
-        border: 2px solid var(--panel-color); /* Border matches background */
+        background-color: #FFFADD; /* Classic comic narration box color */
+        border: 3px solid #1B1B1B; /* Solid black border */
         border-radius: 5px;
         padding: 1rem 1.5rem;
         position: relative;
@@ -228,8 +228,7 @@ def _get_comic_layout_css() -> str:
         flex-direction: column;
         justify-content: center;
         height: 100%; /* Make it fill the column height */
-        box-shadow: 0 4px 0px rgba(0,0,0,0.2), /* Bottom shadow */
-                    0 6px 10px rgba(0,0,0,0.1); /* General shadow */
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15); /* Softer shadow for a paper-like feel */
     }
     .narration-icon { /* Base style for narration icon */
         position: absolute;
@@ -238,7 +237,7 @@ def _get_comic_layout_css() -> str:
         margin: 0;
         opacity: 0.8;
         font-size: 1.2rem;
-        color: var(--text-color); /* Use dynamic text color */
+        color: #1B1B1B; /* Always dark for the light panel background */
         text-shadow: 0 0 3px rgba(0,0,0,0.5);
     }
     .narration-icon.narrated { /* Style for narrated scenes */
@@ -250,12 +249,12 @@ def _get_comic_layout_css() -> str:
     .comic-text-content {
         padding-top: 0.5rem;
     }
-    /* Ensure text is always readable using the dynamic text color */
+    /* Ensure text is always dark and readable on the light panel background */
     .comic-text-panel h1, .comic-text-panel h2, .comic-text-panel h3,
     .comic-text-panel h4, .comic-text-panel h5, .comic-text-panel h6,
     .comic-text-panel p, .comic-text-panel span, .comic-text-panel div {
-        color: var(--text-color) !important;
-        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        color: #1B1B1B !important;
+        text-shadow: none; /* Remove shadow for cleaner text on a light background */
     }
     /* Style for the image panels */
     div[data-testid="stImage"] > img {
