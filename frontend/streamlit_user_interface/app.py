@@ -1,14 +1,16 @@
 import streamlit as st
-from core.session_manager import initialize_session_state
+from core.session_manager import initialize_session_state ## managing the temp states
 import toml
 from pathlib import Path
-import base64
+import base64   ## decoding image
 
 # Page config
 st.set_page_config(
-    page_title="ILLUMULS 2025 - Storytelling Studio",
-    layout="wide",
-    initial_sidebar_state="expanded",
+    page_title="ILLUMULUS 2025 - Storytelling Studio",
+    layout="wide",    ## centered, wide
+    initial_sidebar_state="auto",  ### auto, collapsed, expanded
+    page_icon="assets/images/lego_welcome.png"
+
 )
 
 # Client loaders

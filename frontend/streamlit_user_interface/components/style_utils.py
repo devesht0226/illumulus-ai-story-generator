@@ -186,16 +186,30 @@ def _get_separator_css() -> str:
         width: 100%;
         display: flex;
         justify-content: space-around;
-        padding: 5px 0;
-        margin: 20px 0 20px 0;
+        padding: 10px 0;
+        margin: 20px 0;
     }
+
     .lego-stud {
-        width: 12px;
-        height: 12px;
-        background-color: #E0E0E0; /* Light gray for studs */
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
-        box-shadow: inset 1px 1px 2px rgba(0,0,0,0.2);
+        box-shadow:
+            inset 1px 1px 2px rgba(0, 0, 0, 0.2),
+            1px 1px 3px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out;
     }
+
+    .lego-stud:hover {
+        transform: scale(1.2);
+        cursor: pointer;
+    }
+
+    .lego-stud.red { background-color: #E53935; }
+    .lego-stud.blue { background-color: #1E88E5; }
+    .lego-stud.yellow { background-color: #FDD835; }
+    .lego-stud.green { background-color: #43A047; }
+    .lego-stud.gray { background-color: #E0E0E0; }
     """
 
 def _get_comic_layout_css() -> str:
@@ -835,8 +849,15 @@ def _get_button_sound_html() -> str:
 def get_lego_separator_html() -> str:
     """Generates HTML for a separator that looks like Lego studs. Assumes CSS is loaded globally."""
     return """
-    <div class="lego-separator">
-        <div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div><div class="lego-stud"></div>
+        <div class="lego-separator">
+        <div class="lego-stud red"></div>
+        <div class="lego-stud blue"></div>
+        <div class="lego-stud yellow"></div>
+        <div class="lego-stud green"></div>
+        <div class="lego-stud gray"></div>
+        <div class="lego-stud red"></div>
+        <div class="lego-stud blue"></div>
+        <div class="lego-stud yellow"></div>
     </div>"""
 
 def get_option_menu_styles() -> dict:

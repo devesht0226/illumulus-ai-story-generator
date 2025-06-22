@@ -9,7 +9,7 @@ def sidebar(tabs_list, tab_icons):
     Renders the main sidebar, including navigation and session management.
     """
     with st.sidebar:
-        st.title("ILLUMULS Studio")
+        st.title("ILLUMULUS Studio")
         st.markdown("Your creative co-pilot for digital storytelling.")
 
         st.markdown(get_lego_separator_html(), unsafe_allow_html=True)
@@ -81,6 +81,6 @@ def sidebar(tabs_list, tab_icons):
 
         # --- Sidebar Footer ---
         st.markdown(
-            '<div class="lego-footer">ILLUMULS v1.0</div>',
+            '<div class="lego-footer">ILLUMULUS v1.0</div>',
             unsafe_allow_html=True
         )
