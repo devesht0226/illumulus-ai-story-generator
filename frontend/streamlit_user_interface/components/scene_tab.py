@@ -97,7 +97,8 @@ def render_scene(llm: LLMClient, img: WebisImageClient, tts: CoquiTTSClient):
             )
 
             if st.button("🖼️ Illustrate Scene", key="illustrate_scene_button", use_container_width=True):
-                generate_illustration(img, image_prompt)
+                # Pass the LLM client to generate lore automatically
+                generate_illustration(llm, img, image_prompt)
 
         with tab_audio:
             st.markdown("Generate audio narration for the last text scene.")

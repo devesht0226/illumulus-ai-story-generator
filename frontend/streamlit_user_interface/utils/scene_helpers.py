@@ -1,6 +1,6 @@
 import streamlit as st
 import config
-from .ui_helpers import get_concatenated_story_text, lego_spinner, _generate_comic_layouts # No changes needed in this file
+from .ui_helpers import get_concatenated_story_text, lego_spinner, _generate_comic_layouts
 
 def generate_initial_scene(llm, builder_elements):
     """Generates the first scene of the story based on builder elements."""
@@ -127,7 +127,7 @@ def narrate_last_scene(tts, speaker):
     except Exception as e:
         st.error(f"Error narrating scene: {e}")
 
-def generate_illustration(img, prompt: str):
+def generate_illustration(llm, img, prompt: str):
     """Generates an illustration for a scene."""
     fallback_prompt = prompt
     if not prompt and st.session_state.story_scenes:
@@ -143,10 +143,38 @@ def generate_illustration(img, prompt: str):
 
     print(f"🎨 [DEBUG-1] Generating illustration with prompt: '{fallback_prompt}' and style: '{image_style}'")
 
+    generated_lore = ""
     try:
         with lego_spinner("Painting a picture of your scene...", icon="🎨"):
             img_obj = img.generate_image(fallback_prompt, style=image_style)
-            st.session_state.story_scenes.append({"type": "image", "content": img_obj})
+
+        # Generate surprising lore using LLM
+        with lego_spinner("Crafting a hidden secret...", icon="✨"):
+            # Provide context to the LLM for better lore generation
+            story_context = get_concatenated_story_text(st.session_state.story_scenes)
+            builder_context = st.session_state.builder_elements
+
+            lore_prompt = f"""
+            Based on the following image description and story context, generate a single, short, curious, and surprising secret detail or piece of hidden lore that could be associated with this scene. Make it intriguing and unexpected. Do not reveal major plot points, but hint at something deeper. Keep it to one sentence, maximum 20 words.
+
+            Image Description: "{fallback_prompt}"
+
+            Story Context:
+            {story_context}
+
+            Builder Elements:
+            Characters: {builder_context.get('characters', 'N/A')}
+            Setting: {builder_context.get('setting', 'N/A')}
+            Plot: {builder_context.get('plot', 'N/A')}
+            Style: {builder_context.get('style', 'N/A')}
+
+            Hidden Lore:
+            """
+            messages = [{"role": "user", "content": lore_prompt}]
+            generated_lore = "".join(llm.stream_chat(messages, max_tokens=20, temperature=0.8)).strip()
+
+            scene_data = {"type": "image", "content": img_obj, "lore": generated_lore}
+            st.session_state.story_scenes.append(scene_data)
             _generate_comic_layouts() # Generate layouts for the new scene
             st.rerun()
     except (ValueError, IOError) as e:

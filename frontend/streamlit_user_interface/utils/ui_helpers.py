@@ -136,11 +136,17 @@ def _render_text_panel(element: Dict):
     if st.session_state.get("comic_layouts") and st.session_state.comic_layouts[st.session_state.get("current_comic_layout_index", 0)]["type"] == "single":
         st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-def _render_image_panel(element: Dict):
+def _render_image_panel(element: Dict, element_index: int):
     """
     Renders a single image panel for the comic layout.
     """
     st.image(element["content"], use_container_width=True)
+    lore = element.get("lore")
+    if lore:
+        # We use a unique key based on the element's index in the story_scenes list
+        if st.button("🔍 Reveal Secret", key=f"lore_{element_index}", use_container_width=True, help="Click to reveal a hidden detail about this scene."):
+            st.toast(f"🤫 {lore}", icon="🔍")
+
     if st.session_state.get("comic_layouts") and st.session_state.comic_layouts[st.session_state.get("current_comic_layout_index", 0)]["type"] == "single":
         st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
@@ -187,10 +193,10 @@ def render_comic_book_style(elements: List[Dict]):
                 with col1:
                     _render_text_panel(current_element)
                 with col2:
-                    _render_image_panel(next_element)
+                    _render_image_panel(next_element, element_index + 1)
             else:
                 with col1:
-                    _render_image_panel(next_element)
+                    _render_image_panel(next_element, element_index + 1)
                 with col2:
                     _render_text_panel(current_element)
             st.markdown('</div>', unsafe_allow_html=True)
@@ -205,28 +211,28 @@ def render_comic_book_style(elements: List[Dict]):
                 if current_element["type"] == "text":
                     _render_text_panel(current_element)
                 elif current_element["type"] == "image":
-                    _render_image_panel(current_element)
+                    _render_image_panel(current_element, element_index)
             elif current_layout["alignment"] == "left":
                 col1, _ = st.columns([2, 1], gap="medium")
                 with col1:
                     if current_element["type"] == "text": # No changes needed in this line
                         _render_text_panel(current_element)
                     elif current_element["type"] == "image":
-                        _render_image_panel(current_element)
+                        _render_image_panel(current_element, element_index)
             elif current_layout["alignment"] == "right":
                 _, col2 = st.columns([1, 2], gap="medium")
                 with col2:
                     if current_element["type"] == "text":
                         _render_text_panel(current_element)
                     elif current_element["type"] == "image":
-                        _render_image_panel(current_element)
+                        _render_image_panel(current_element, element_index)
             elif current_layout["alignment"] == "center":
                 _, col_center, _ = st.columns([1, 2, 1], gap="medium")
                 with col_center:
                     if current_element["type"] == "text":
                         _render_text_panel(current_element)
                     elif current_element["type"] == "image":
-                        _render_image_panel(current_element)
+                        _render_image_panel(current_element, element_index)
             st.markdown('</div>', unsafe_allow_html=True)
             element_index += 1
         layout_index += 1

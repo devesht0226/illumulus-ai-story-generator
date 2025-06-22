@@ -741,6 +741,30 @@ def _get_danger_button_css() -> str:
     }} */
     """
 
+def _get_reveal_button_css() -> str:
+    """Generates CSS for the 'Reveal Secret' button under images."""
+    button_color = "#4A90E2"  # A nice, inquisitive blue
+    shadow_color = _darken_color(button_color, 0.35)
+    return f"""
+    /* Target the reveal secret buttons specifically by their keys */
+    div[data-testid^="stButton-lore_"] > button {{
+        background-color: {button_color};
+        color: white;
+        border: 1px solid {shadow_color};
+        box-shadow: 0 2px 0 {shadow_color};
+        font-size: 0.8rem !important;
+        padding: 2px 8px !important;
+        margin-top: -10px; /* Pull it up closer to the image */
+        border-radius: 15px; /* Pill shape */
+        transition: all 0.1s ease-in-out;
+    }}
+    div[data-testid^="stButton-lore_"] > button:hover {{
+        background-color: {_darken_color(button_color, 0.1)};
+        transform: translateY(1px);
+        box-shadow: 0 1px 0 {shadow_color};
+    }}
+    """
+
 def _get_app_background_css() -> str:
     """Generates CSS for app-wide background textures."""
     # A very subtle noise texture for the sidebar to give it a 'plastic' feel
@@ -982,6 +1006,7 @@ def load_global_styles():
         {_get_builder_summary_css(secondary_color)}
         {_get_welcome_page_css()}
         {_get_danger_button_css()}
+        {_get_reveal_button_css()}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)

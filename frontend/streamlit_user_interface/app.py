@@ -54,7 +54,7 @@ def main():
     tab_functions = {
         "Welcome": render_welcome,
         "Builder": lambda: render_builder(llm_client, tts_client),
-        "Scene": lambda: render_scene(llm_client, image_client, tts_client),
+        "Scene": lambda: render_scene(llm_client, image_client, tts_client), # llm_client is now passed to render_scene
         "Feedback": render_feedback,
         "Settings": render_settings,
     }
