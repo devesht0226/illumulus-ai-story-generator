@@ -101,14 +101,41 @@ def _generate_comic_layouts():
 
         if current_element["type"] == "text" and next_element and next_element["type"] == "image":
             # This is a text-image pair
-            layout_choice = random.choice(["text_left_image_right", "image_left_text_right"])
-            layouts.append({"type": "pair", "order": layout_choice})
+            order_choice = random.choice(["text_left_image_right", "image_left_text_right"])
+            # Introduce varied column ratios for pairs
+            ratios_choice = random.choice([
+                [1, 1],         # Equal
+                [0.7, 1.3],     # Text smaller, Image larger
+                [1.3, 0.7],     # Text larger, Image smaller
+                [0.6, 1.4],     # Text much smaller, Image much larger
+                [1.4, 0.6]      # Text much larger, Image much smaller
+            ])
+            layouts.append({"type": "pair", "order": order_choice, "ratios": ratios_choice})
             i += 2
         else:
             # This is a single element (text or image)
             content_type = current_element["type"]
-            alignment_choice = random.choice(["full", "left", "right", "center"])
-            layouts.append({"type": "single", "content_type": content_type, "alignment": alignment_choice})
+            # More diverse single panel alignments and ratios
+            alignment_options = ["full", "left", "right", "center", "narrow_left", "narrow_right", "wide_center"]
+            alignment_choice = random.choice(alignment_options)
+
+            ratios = None
+            if alignment_choice == "full":
+                ratios = [1]
+            elif alignment_choice == "left":
+                ratios = random.choice([[0.7, 0.3], [0.6, 0.4], [0.8, 0.2]])
+            elif alignment_choice == "right":
+                ratios = random.choice([[0.3, 0.7], [0.4, 0.6], [0.2, 0.8]])
+            elif alignment_choice == "center":
+                ratios = random.choice([[0.2, 0.6, 0.2], [0.1, 0.8, 0.1], [0.3, 0.4, 0.3]])
+            elif alignment_choice == "narrow_left": # A smaller panel on the left, with more empty space
+                ratios = [0.4, 0.6]
+            elif alignment_choice == "narrow_right": # A smaller panel on the right, with more empty space
+                ratios = [0.6, 0.4]
+            elif alignment_choice == "wide_center": # A wider panel in the center, with less empty space
+                ratios = [0.05, 0.9, 0.05]
+
+            layouts.append({"type": "single", "content_type": content_type, "alignment": alignment_choice, "ratios": ratios})
             i += 1
     st.session_state.comic_layouts = layouts
 
@@ -188,7 +215,7 @@ def render_comic_book_style(elements: List[Dict]):
             current_element = elements[element_index]
             next_element = elements[element_index + 1]
             st.markdown(f'<div class="comic-row {animation_class}" style="--panel-color: {panel_color}; --text-color: {text_color};">', unsafe_allow_html=True)
-            col1, col2 = st.columns([1, 1], gap="small") # Reduced gap for tighter look
+            col1, col2 = st.columns(current_layout["ratios"], gap="small") # Use dynamic ratios
             if current_layout["order"] == "text_left_image_right":
                 with col1:
                     _render_text_panel(current_element)
@@ -213,21 +240,42 @@ def render_comic_book_style(elements: List[Dict]):
                 elif current_element["type"] == "image":
                     _render_image_panel(current_element, element_index)
             elif current_layout["alignment"] == "left":
-                col1, _ = st.columns([2, 1], gap="medium")
+                col1, _ = st.columns(current_layout["ratios"], gap="medium")
                 with col1:
                     if current_element["type"] == "text": # No changes needed in this line
                         _render_text_panel(current_element)
                     elif current_element["type"] == "image":
                         _render_image_panel(current_element, element_index)
             elif current_layout["alignment"] == "right":
-                _, col2 = st.columns([1, 2], gap="medium")
+                _, col2 = st.columns(current_layout["ratios"], gap="medium")
                 with col2:
                     if current_element["type"] == "text":
                         _render_text_panel(current_element)
                     elif current_element["type"] == "image":
                         _render_image_panel(current_element, element_index)
             elif current_layout["alignment"] == "center":
-                _, col_center, _ = st.columns([1, 2, 1], gap="medium")
+                _, col_center, _ = st.columns(current_layout["ratios"], gap="medium")
+                with col_center:
+                    if current_element["type"] == "text":
+                        _render_text_panel(current_element)
+                    elif current_element["type"] == "image":
+                        _render_image_panel(current_element, element_index)
+            elif current_layout["alignment"] == "narrow_left":
+                col1, _ = st.columns(current_layout["ratios"], gap="medium")
+                with col1:
+                    if current_element["type"] == "text":
+                        _render_text_panel(current_element)
+                    elif current_element["type"] == "image":
+                        _render_image_panel(current_element, element_index)
+            elif current_layout["alignment"] == "narrow_right":
+                _, col2 = st.columns(current_layout["ratios"], gap="medium")
+                with col2:
+                    if current_element["type"] == "text":
+                        _render_text_panel(current_element)
+                    elif current_element["type"] == "image":
+                        _render_image_panel(current_element, element_index)
+            elif current_layout["alignment"] == "wide_center":
+                _, col_center, _ = st.columns(current_layout["ratios"], gap="medium")
                 with col_center:
                     if current_element["type"] == "text":
                         _render_text_panel(current_element)
