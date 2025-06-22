@@ -1,8 +1,5 @@
 import streamlit as st
 from core.session_manager import initialize_session_state ## managing the temp states
-import toml
-from pathlib import Path
-import base64   ## decoding image
 
 # Page config
 st.set_page_config(
@@ -29,31 +26,6 @@ from core.theme_manager import apply_theme, get_current_theme_name
 # Tabs
 TABS = ["Welcome", "Builder", "Scene", "Feedback", "Settings"]
 
-# Get the absolute path to the directory containing this script
-APP_DIR = Path(__file__).parent
-
-def load_icon(path: str) -> str:
-    """Loads an icon from a local file and returns it as a base64-encoded data URI."""
-    try:
-        # Construct an absolute path to the icon to ensure it's always found
-        with open(APP_DIR / path, "rb") as f:
-            data = base64.b64encode(f.read()).decode("utf-8")
-        return f"data:image/png;base64,{data}"
-    except FileNotFoundError:
-        # Fallback to a default emoji if the file is not found
-        return "❓"
-
-# Define paths to the local icon files
-ICON_PATHS = {
-    "Welcome": "assets/icons/welcome_icon.png",
-    "Builder": "assets/icons/builder_icon.png",
-    "Scene": "assets/icons/scene_icon.png",
-    "Feedback": "assets/icons/feedback_icon.png",
-    "Settings": "assets/icons/settings_icon.png",
-}
-
-TAB_ICONS = {name: load_icon(path) for name, path in ICON_PATHS.items()}
-
 def main():
     initialize_session_state()  # 👈 Required to set default session keys
     # Initialize session state keys if they don't exist
@@ -71,7 +43,7 @@ def main():
     # Render the sidebar, which now includes the navigation
     # The sidebar function (from components/sidebar.py) should contain
     # a widget like st.sidebar.radio that updates st.session_state.current_tab
-    sidebar(TABS, TAB_ICONS) # Pass the tabs and their icons to the sidebar
+    sidebar(TABS) # Pass the tabs and their icons to the sidebar
     header()
 
     llm_client = get_llm()

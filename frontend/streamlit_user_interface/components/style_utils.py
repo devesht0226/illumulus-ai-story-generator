@@ -790,7 +790,8 @@ def _encode_audio(audio_path: str) -> str:
             data = base64.b64encode(f.read()).decode("utf-8")
         return f"data:{mime_type};base64,{data}"
     except (FileNotFoundError, OSError):
-        # Don't raise an error, just return empty so we can have a fallback.
+        # Log to the terminal if the file is not found, for easier debugging.
+        print(f"WARNING: Audio file not found or could not be read: {audio_path}")
         return ""
 
 def _get_button_sound_html() -> str:
@@ -800,12 +801,14 @@ def _get_button_sound_html() -> str:
     """
     click_sound_path = "assets/sound/lego_click.mp3"
     undo_sound_path = "assets/sound/lego_undo.mp3"
+    nav_sound_path = "assets/sound/lego_nav.mp3" # New sound for navigation
 
     click_sound_data_uri = _encode_audio(click_sound_path)
     undo_sound_data_uri = _encode_audio(undo_sound_path)
+    nav_sound_data_uri = _encode_audio(nav_sound_path)
 
     # Only inject script if at least one sound is available
-    if not click_sound_data_uri and not undo_sound_data_uri:
+    if not any([click_sound_data_uri, undo_sound_data_uri, nav_sound_data_uri]):
         return ""
 
     # Create audio elements
@@ -814,37 +817,68 @@ def _get_button_sound_html() -> str:
         audio_elements += f'<audio id="lego-click-sound" src="{click_sound_data_uri}" preload="auto"></audio>'
     if undo_sound_data_uri:
         audio_elements += f'<audio id="lego-undo-sound" src="{undo_sound_data_uri}" preload="auto"></audio>'
+    if nav_sound_data_uri:
+        audio_elements += f'<audio id="lego-nav-sound" src="{nav_sound_data_uri}" preload="auto"></audio>'
 
     return f"""
     {audio_elements}
     <script>
-        function addClickSoundToButtons() {{
-            const buttons = parent.document.querySelectorAll(".stButton > button");
-            const undoButtonText = "↩️ Undo Last Build";
+        // Combined function to run all sound initializations
+        function initializeSounds() {{
+            const clickSound = document.getElementById("lego-click-sound");
+            const undoSound = document.getElementById("lego-undo-sound");
+            const navSound = document.getElementById("lego-nav-sound");
 
-            buttons.forEach(button => {{
-                if (!button.dataset.soundAdded) {{
+            // --- Navigation Sound ---
+            if (navSound) {{
+                const navLinks = parent.document.querySelectorAll('ul[role="menu"] li a[role="menuitem"]');
+                navLinks.forEach(link => {{
+                    if (link.dataset.soundAdded) return;
+                    link.addEventListener("click", () => {{
+                        navSound.currentTime = 0;
+                        navSound.play().catch(e => console.error("Error playing nav sound:", e));
+                    }});
+                    link.dataset.soundAdded = "true";
+                }});
+            }} else {{
+                console.log("Illumulus Sound: lego-nav-sound not found. Navigation will be silent.");
+            }}
+
+            // --- Undo Button Sound ---
+            // We target the button by its test-id, which is more robust than checking text.
+            if (undoSound) {{
+                const undoButton = parent.document.querySelector('[data-testid="stButton-undo_button"] button');
+                if (undoButton && !undoButton.dataset.soundAdded) {{
+                    undoButton.addEventListener("click", () => {{
+                        undoSound.currentTime = 0;
+                        undoSound.play().catch(e => console.error("Error playing undo sound:", e));
+                    }});
+                    undoButton.dataset.soundAdded = "true";
+                }}
+            }} else {{
+                console.log("Illumulus Sound: lego-undo-sound not found. Undo button will use default sound.");
+            }}
+
+            // --- Default Click Sound for other buttons ---
+            if (clickSound) {{
+                const allButtons = parent.document.querySelectorAll(".stButton > button");
+                allButtons.forEach(button => {{
+                    // Add sound only if it hasn't been handled by a more specific listener
+                    if (button.dataset.soundAdded) return;
+                    
                     button.addEventListener("click", () => {{
-                        let sound;
-                        if (button.innerText.includes(undoButtonText) && document.getElementById("lego-undo-sound")) {{
-                            sound = document.getElementById("lego-undo-sound");
-                        }} else if (document.getElementById("lego-click-sound")) {{
-                            sound = document.getElementById("lego-click-sound");
-                        }}
-
-                        if (sound) {{
-                            sound.currentTime = 0;
-                            sound.play().catch(e => console.error("Error playing sound:", e));
-                        }}
+                        clickSound.currentTime = 0;
+                        clickSound.play().catch(e => console.error("Error playing click sound:", e));
                     }});
                     button.dataset.soundAdded = "true";
-                }}
-            }});
+                }});
+            }}
         }}
+
         // Initial run and subsequent runs via MutationObserver for robustness in Streamlit
-        const observer = new MutationObserver(() => addClickSoundToButtons());
+        const observer = new MutationObserver(() => initializeSounds());
         observer.observe(parent.document.body, {{ childList: true, subtree: true }});
-        addClickSoundToButtons();
+        initializeSounds();
     </script>
     """
 

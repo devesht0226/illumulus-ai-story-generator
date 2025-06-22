@@ -4,7 +4,7 @@ import database
 from streamlit_option_menu import option_menu
 from .style_utils import get_lego_separator_html, get_option_menu_styles
 
-def sidebar(tabs_list, tab_icons):
+def sidebar(tabs_list):
     """
     Renders the main sidebar, including navigation and session management.
     """
@@ -66,10 +66,19 @@ def sidebar(tabs_list, tab_icons):
 
         # --- Navigation ---
         # Using streamlit-option-menu for enhanced navigation
+        # Define default icons for the tabs
+        tab_icons = {
+            "Welcome": "house-door-fill",
+            "Builder": "tools",
+            "Scene": "palette-fill",
+            "Feedback": "chat-quote-fill",
+            "Settings": "gear-fill",
+        }
+
         selected_tab = option_menu(
             menu_title=None,  # Required, but we'll hide it for a cleaner look
             options=tabs_list,
-            icons=[tab_icons.get(tab, "gear") for tab in tabs_list], # Pass the list of icon paths
+            icons=[tab_icons.get(tab, "app") for tab in tabs_list],
             default_index=tabs_list.index(st.session_state.current_tab) if st.session_state.current_tab in tabs_list else 0,
             orientation="vertical",
             key="option_menu_current_tab", # Unique key for the option menu widget
