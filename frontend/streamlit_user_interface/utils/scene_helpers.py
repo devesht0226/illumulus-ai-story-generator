@@ -113,15 +113,17 @@ def can_narrate_last_scene(speaker) -> bool:
 
 def narrate_last_scene(tts, speaker):
     """Generates audio for the last text scene."""
-    last_text = st.session_state.story_scenes[-1]["content"]
+    last_scene_index = len(st.session_state.story_scenes) - 1
+    last_text = st.session_state.story_scenes[last_scene_index]["content"]
     session_id = st.session_state.get("session_id", "anon")
-    scene_index = len([el for el in st.session_state.story_scenes if el["type"] == "text"]) - 1
-    out_path = f"scene_{scene_index}_narration_{session_id}.wav"
+    out_path = f"scene_{last_scene_index}_narration_{session_id}.wav"
     
     try:
         with lego_spinner(f"Recording narration with {speaker}'s voice...", icon="🎤"):
             tts.synthesize_to_file(text=last_text, speaker=speaker, language="en", file_path=out_path)
-        st.session_state.story_scenes[-1]["audio_path"] = out_path
+        st.session_state.story_scenes[last_scene_index]["audio_path"] = out_path
+        # Set the flag to autoplay this specific scene's audio on the next run
+        st.session_state.autoplay_audio_scene_index = last_scene_index
         _generate_comic_layouts() # Regenerate layouts to update narration icon status
         st.rerun()
     except Exception as e:

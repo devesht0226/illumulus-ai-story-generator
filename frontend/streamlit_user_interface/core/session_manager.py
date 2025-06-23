@@ -15,6 +15,7 @@ def initialize_session_state():
         "user_age": None,       # Stores the detected/confirmed age
         "user_sex": None,       # Stores the detected/confirmed sex
         "user_expression": None, # Stores the detected/confirmed expression
+        "autoplay_audio_scene_index": None, # Index of scene to autoplay audio for
     }
 
     for key, val in defaults.items():
