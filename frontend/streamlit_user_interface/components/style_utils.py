@@ -215,11 +215,12 @@ def _get_separator_css() -> str:
 def _get_comic_layout_css() -> str:
     """Generates CSS for the comic book story layout."""
     return """
-    /* Add padding to rows to prevent vertically offset panels from being clipped */
     .comic-row {
         margin-bottom: 1.5rem; /* Space between rows of panels */
-        padding-top: 20px;
-        padding-bottom: 20px;
+        padding: 20px; /* Add padding to contain the background and offset panels */
+        border-radius: 8px; /* Give the row a slight rounding */
+        background-color: var(--row-bg-color, transparent); /* Use dynamic color */
+        transition: background-color 0.5s ease;
     }
     /* --- New styles for dynamic, "angled" panel effect --- */
     .comic-row-offset > [data-testid="stHorizontalBlock"] > div:nth-child(1) {
@@ -276,6 +277,41 @@ def _get_comic_layout_css() -> str:
         object-fit: cover; /* Ensures image covers the area, cropping if necessary */
         max-height: 400px; /* Set a max-height to prevent overly tall images */
         width: 100%; /* Ensure it fills the container width */
+    }
+    /* New style for full-bleed images */
+    .comic-bleed-image {
+        width: 100vw;
+        position: relative;
+        left: 50%;
+        right: 50%;
+        margin-left: -50vw;
+        margin-right: -50vw;
+    }
+    .comic-bleed-image div[data-testid="stImage"] > img {
+        border-radius: 0; /* No rounded corners for bleed images */
+        border-left: none;
+        border-right: none;
+        max-height: 350px; /* Control height of bleed images */
+    }
+    """
+
+def _get_filler_element_css() -> str:
+    """Generates CSS for the decorative filler elements in empty columns."""
+    return """
+    .filler-element {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        opacity: 0.25;
+        font-family: 'Legothick', sans-serif;
+        user-select: none; /* Make text unselectable */
+    }
+    .filler-element span {
+        color: #A0A0A0;
+        font-size: 3.5rem;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        transform: rotate(-10deg);
     }
     """
 
@@ -1018,6 +1054,7 @@ def load_global_styles():
         {_get_welcome_page_css()}
         {_get_danger_button_css()}
         {_get_reveal_button_css()}
+        {_get_filler_element_css()}
     </style>
     """
     st.markdown(all_css, unsafe_allow_html=True)

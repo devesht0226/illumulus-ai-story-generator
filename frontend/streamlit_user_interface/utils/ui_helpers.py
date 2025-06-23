@@ -42,6 +42,22 @@ def _get_contrasting_text_color(hex_color: str) -> str:
     except ValueError:
         return "#1B1B1B"
 
+def _lighten_color(hex_color: str, amount: float = 0.85) -> str:
+    """Lightens a hex color by a given amount. Returns a very light shade."""
+    hex_color = hex_color.lstrip('#')
+    if len(hex_color) == 3:
+        hex_color = "".join([c*2 for c in hex_color])
+    
+    if len(hex_color) != 6:
+        return "transparent"
+
+    try:
+        rgb = tuple(int(hex_color[i:i+2], 16) for i in (0, 2, 4))
+        lighter_rgb = tuple(min(255, int(c + (255 - c) * amount)) for c in rgb)
+        return f"#{lighter_rgb[0]:02x}{lighter_rgb[1]:02x}{lighter_rgb[2]:02x}"
+    except ValueError:
+        return "transparent"
+
 @contextmanager
 def lego_spinner(text: str = "Loading...", icon: str = "assets/gifs/lego_spinner.gif"):
     """
@@ -96,6 +112,7 @@ def _generate_comic_layouts():
     i = 0
     elements = st.session_state.story_scenes
     while i < len(elements):
+        row_bg_color = _lighten_color(random.choice(VIBRANT_LEGO_COLORS))
         current_element = elements[i]
         next_element = elements[i + 1] if (i + 1) < len(elements) else None
 
@@ -115,15 +132,21 @@ def _generate_comic_layouts():
                 [1.5, 0.5],   # Very dramatic difference
             ])
             # Add a chance for a special layout style to break the grid
-            style_variant = random.choice([None, None, "offset_vertical"]) # ~33% chance
-            layouts.append({"type": "pair", "order": order_choice, "ratios": ratios_choice, "style_variant": style_variant})
+            style_variant = random.choice([None, None, "offset_vertical"]) # ~33% chance for offset
+            layouts.append({"type": "pair", "order": order_choice, "ratios": ratios_choice, "style_variant": style_variant, "row_bg_color": row_bg_color})
             i += 2
         else:
             # This is a single element (text or image)
             content_type = current_element["type"]
-            # More diverse single panel alignments and ratios
-            alignment_options = ["full", "left", "right", "center", "narrow_left", "narrow_right", "wide_center"]
-            alignment_choice = random.choice(alignment_options)
+            
+            # Allow images to have a full bleed option
+            if content_type == "image":
+                # Add "bleed_full_width" with a small chance
+                alignment_options = ["full", "left", "right", "center", "narrow_left", "narrow_right", "wide_center", "bleed_full_width"]
+                alignment_choice = random.choices(alignment_options, weights=[10, 10, 10, 10, 5, 5, 5, 2], k=1)[0]
+            else: # Text panels cannot bleed
+                alignment_options = ["full", "left", "right", "center", "narrow_left", "narrow_right", "wide_center"]
+                alignment_choice = random.choice(alignment_options)
 
             ratios = None
             if alignment_choice == "full":
@@ -141,7 +164,7 @@ def _generate_comic_layouts():
             elif alignment_choice == "wide_center": # A wider panel in the center, with less empty space
                 ratios = [0.05, 0.9, 0.05]
 
-            layouts.append({"type": "single", "content_type": content_type, "alignment": alignment_choice, "ratios": ratios})
+            layouts.append({"type": "single", "content_type": content_type, "alignment": alignment_choice, "ratios": ratios, "row_bg_color": row_bg_color})
             i += 1
     st.session_state.comic_layouts = layouts
 
@@ -183,6 +206,21 @@ def _render_image_panel(element: Dict, element_index: int):
     if st.session_state.get("comic_layouts") and st.session_state.comic_layouts[st.session_state.get("current_comic_layout_index", 0)]["type"] == "single":
         st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
+def _render_filler_element():
+    """Renders a decorative filler element in an empty column."""
+    fillers = [
+        {"type": "text", "content": "POW!", "class": "filler-pow"},
+        {"type": "text", "content": "BAM!", "class": "filler-bam"},
+        {"type": "text", "content": "...", "class": "filler-dots"},
+        {"type": "icon", "content": "✨", "class": "filler-sparkle"},
+        {"type": "icon", "content": "💭", "class": "filler-thought"},
+    ]
+    # Give a higher chance for no filler to keep it subtle
+    if random.random() > 0.6:
+        filler = random.choice(fillers)
+        st.markdown(f'<div class="filler-element {filler["class"]}"><span>{filler["content"]}</span></div>', unsafe_allow_html=True)
+
+
 def render_comic_book_style(elements: List[Dict]):
     """
     Renders story elements in a dynamic, comic-book-style layout.
@@ -218,6 +256,7 @@ def render_comic_book_style(elements: List[Dict]):
         if current_layout["type"] == "pair":
             panel_color = random.choice(VIBRANT_LEGO_COLORS)
             text_color = _get_contrasting_text_color(panel_color)
+            row_bg_color = current_layout.get("row_bg_color", "transparent")
             current_element = elements[element_index]
             next_element = elements[element_index + 1]
             
@@ -225,7 +264,7 @@ def render_comic_book_style(elements: List[Dict]):
             if current_layout.get("style_variant") == "offset_vertical":
                 style_class = "comic-row-offset"
 
-            st.markdown(f'<div class="comic-row {animation_class} {style_class}" style="--panel-color: {panel_color}; --text-color: {text_color};">', unsafe_allow_html=True)
+            st.markdown(f'<div class="comic-row {animation_class} {style_class}" style="--panel-color: {panel_color}; --text-color: {text_color}; --row-bg-color: {row_bg_color};">', unsafe_allow_html=True)
             col1, col2 = st.columns(current_layout["ratios"], gap="small") # Use dynamic ratios
             if current_layout["order"] == "text_left_image_right":
                 with col1:
@@ -240,59 +279,72 @@ def render_comic_book_style(elements: List[Dict]):
             st.markdown('</div>', unsafe_allow_html=True)
             element_index += 2
         else:
-            panel_color = random.choice(VIBRANT_LEGO_COLORS)
-            text_color = _get_contrasting_text_color(panel_color)
             current_element = elements[element_index]
-            st.markdown(f'<div class="comic-row {animation_class}" style="--panel-color: {panel_color}; --text-color: {text_color};">', unsafe_allow_html=True)
             
-            if current_layout["alignment"] == "full":
-                if current_element["type"] == "text":
-                    _render_text_panel(current_element)
-                elif current_element["type"] == "image":
-                    _render_image_panel(current_element, element_index)
-            elif current_layout["alignment"] == "left":
-                col1, _ = st.columns(current_layout["ratios"], gap="medium")
-                with col1:
-                    if current_element["type"] == "text": # No changes needed in this line
-                        _render_text_panel(current_element)
-                    elif current_element["type"] == "image":
-                        _render_image_panel(current_element, element_index)
-            elif current_layout["alignment"] == "right":
-                _, col2 = st.columns(current_layout["ratios"], gap="medium")
-                with col2:
+            if current_layout["alignment"] == "bleed_full_width":
+                # Special case for full-bleed images, which don't get a colored row background
+                st.markdown(f'<div class="comic-row {animation_class}">', unsafe_allow_html=True)
+                st.markdown('<div class="comic-bleed-image">', unsafe_allow_html=True)
+                _render_image_panel(current_element, element_index)
+                st.markdown('</div></div>', unsafe_allow_html=True)
+            else:
+                panel_color = random.choice(VIBRANT_LEGO_COLORS)
+                text_color = _get_contrasting_text_color(panel_color)
+                row_bg_color = current_layout.get("row_bg_color", "transparent")
+                st.markdown(f'<div class="comic-row {animation_class}" style="--panel-color: {panel_color}; --text-color: {text_color}; --row-bg-color: {row_bg_color};">', unsafe_allow_html=True)
+            
+                if current_layout["alignment"] == "full":
                     if current_element["type"] == "text":
                         _render_text_panel(current_element)
                     elif current_element["type"] == "image":
                         _render_image_panel(current_element, element_index)
-            elif current_layout["alignment"] == "center":
-                _, col_center, _ = st.columns(current_layout["ratios"], gap="medium")
-                with col_center:
-                    if current_element["type"] == "text":
-                        _render_text_panel(current_element)
-                    elif current_element["type"] == "image":
-                        _render_image_panel(current_element, element_index)
-            elif current_layout["alignment"] == "narrow_left":
-                col1, _ = st.columns(current_layout["ratios"], gap="medium")
-                with col1:
-                    if current_element["type"] == "text":
-                        _render_text_panel(current_element)
-                    elif current_element["type"] == "image":
-                        _render_image_panel(current_element, element_index)
-            elif current_layout["alignment"] == "narrow_right":
-                _, col2 = st.columns(current_layout["ratios"], gap="medium")
-                with col2:
-                    if current_element["type"] == "text":
-                        _render_text_panel(current_element)
-                    elif current_element["type"] == "image":
-                        _render_image_panel(current_element, element_index)
-            elif current_layout["alignment"] == "wide_center":
-                _, col_center, _ = st.columns(current_layout["ratios"], gap="medium")
-                with col_center:
-                    if current_element["type"] == "text":
-                        _render_text_panel(current_element)
-                    elif current_element["type"] == "image":
-                        _render_image_panel(current_element, element_index)
-            st.markdown('</div>', unsafe_allow_html=True)
+                elif current_layout["alignment"] == "left":
+                    col1, col_filler = st.columns(current_layout["ratios"], gap="medium")
+                    with col1:
+                        if current_element["type"] == "text":
+                            _render_text_panel(current_element)
+                        elif current_element["type"] == "image":
+                            _render_image_panel(current_element, element_index)
+                    with col_filler:
+                        _render_filler_element()
+                elif current_layout["alignment"] == "right":
+                    col_filler, col2 = st.columns(current_layout["ratios"], gap="medium")
+                    with col_filler:
+                        _render_filler_element()
+                    with col2:
+                        if current_element["type"] == "text":
+                            _render_text_panel(current_element)
+                        elif current_element["type"] == "image":
+                            _render_image_panel(current_element, element_index)
+                elif current_layout["alignment"] == "center":
+                    _, col_center, _ = st.columns(current_layout["ratios"], gap="medium")
+                    with col_center:
+                        if current_element["type"] == "text":
+                            _render_text_panel(current_element)
+                        elif current_element["type"] == "image":
+                            _render_image_panel(current_element, element_index)
+                elif current_layout["alignment"] == "narrow_left":
+                    col1, _ = st.columns(current_layout["ratios"], gap="medium")
+                    with col1:
+                        if current_element["type"] == "text":
+                            _render_text_panel(current_element)
+                        elif current_element["type"] == "image":
+                            _render_image_panel(current_element, element_index)
+                elif current_layout["alignment"] == "narrow_right":
+                    _, col2 = st.columns(current_layout["ratios"], gap="medium")
+                    with col2:
+                        if current_element["type"] == "text":
+                            _render_text_panel(current_element)
+                        elif current_element["type"] == "image":
+                            _render_image_panel(current_element, element_index)
+                elif current_layout["alignment"] == "wide_center":
+                    _, col_center, _ = st.columns(current_layout["ratios"], gap="medium")
+                    with col_center:
+                        if current_element["type"] == "text":
+                            _render_text_panel(current_element)
+                        elif current_element["type"] == "image":
+                            _render_image_panel(current_element, element_index)
+                st.markdown('</div>', unsafe_allow_html=True)
             element_index += 1
         layout_index += 1
     st.session_state.current_comic_layout_index = 0
