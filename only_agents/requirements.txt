@@ -68,4 +68,9 @@ python-dotenv
 requests
 pydub
 ffmpeg-python
-
+protobuf
+sentencepiece
+diffusers
+torch
+transformers
+accelerate

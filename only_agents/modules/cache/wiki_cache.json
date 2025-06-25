@@ -1,32 +1,37 @@
 {
-    "2028": {
-        "summary": "2028 (MMXXVIII) will be a leap year starting on Saturday of the Gregorian calendar, the 2028th year of the Common Era (CE) and Anno Domini (AD) designations, the 28th  year of the 3rd millennium and the 21st century, and the  9th   year of the 2020s decade.",
+    "1969": {
+        "summary": "1969 (MCMLXIX) was a common year starting on Wednesday of the Gregorian calendar, the 1969th year of the Common Era (CE) and Anno Domini (AD) designations, the 969th year of the 2nd millennium, the 69th year of the 20th century, and the 10th and last year of the 1960s decade.",
         "label": "DATE",
         "agent_type": "BackgroundAgent"
     },
-    "Great Britain": {
-        "summary": "Great Britain is an island in the North Atlantic Ocean off the north-west coast of continental Europe, consisting of the countries England, Scotland, and Wales. With an area of 209,331 km2 (80,823 sq mi), it is the largest of the British Isles, the largest European island, and the ninth-largest island in the world. It is dominated by a maritime climate with narrow temperature differences between seasons. The island of Ireland, with an area 40 per cent that of Great Britain, is to the west – these islands, along with over 1,000 smaller surrounding islands and named substantial rocks, comprise the British Isles archipelago.\nConnected to mainland Europe until 9,000 years ago by a land bridge now known as Doggerland, Great Britain has been inhabited by modern humans for around 30,000 years. In 2011, it had a population of about 61 million, making it the world's third-most-populous island after Honshu in Japan and Java in Indonesia, and the most populated island outside of Asia.\nThe term \"G",
+    "Arizona": {
+        "summary": "Arizona is a state in the Southwestern region of the United States, sharing the Four Corners region of the western United States with Colorado, New Mexico, and Utah. It also borders Nevada to the northwest and California to the west, and shares an international border with the Mexican states of Sonora and Baja California to the south and southwest. Its capital and largest city is Phoenix, which is the most populous state capital and fifth most populous city in the United States. Arizona is divided into 15 counties.\nArizona is the 6th-largest state by area and the 14th-most-populous of the 50 states. It is the 48th state and last of the contiguous states to be admitted to the Union, achieving statehood on February 14, 1912. Historically part of the territory of Alta California and Nuevo México in New Spain, it became part of independent Mexico in 1821. After being defeated in the Mexican–American War, Mexico ceded much of this territory to the United States in 1848, where the area becam",
         "label": "GPE",
         "agent_type": "BackgroundAgent"
     },
-    "AI": {
-        "summary": "Artificial intelligence (AI) is the capability of computational systems to perform tasks typically associated with human intelligence, such as learning, reasoning, problem-solving, perception, and decision-making. It is a field of research in computer science that develops and studies methods and software that enable machines to perceive their environment and use learning and intelligence to take actions that maximize their chances of achieving defined goals.\nHigh-profile applications of AI include advanced web search engines (e.g., Google Search); recommendation systems (used by YouTube, Amazon, and Netflix); virtual assistants (e.g., Google Assistant, Siri, and Alexa); autonomous vehicles (e.g., Waymo); generative and creative tools (e.g., ChatGPT and AI art); and superhuman play and analysis in strategy games (e.g., chess and Go). However, many AI applications are not perceived as AI: \"A lot of cutting edge AI has filtered into general applications, often without being called AI bec",
+    "Neo-Kyoto": {
+        "summary": "",
         "label": "GPE",
         "agent_type": "BackgroundAgent"
     },
-    "Germany": {
-        "summary": "Germany, officially the Federal Republic of Germany, is a country in Central Europe. It lies between the Baltic Sea and the North Sea to the north and the Alps to the south. Its sixteen constituent states have a total population of over 84 million in an area of 357,596 km2 (138,069 sq mi), making it the most populous member state of the European Union. It borders Denmark to the north, Poland and the Czech Republic to the east, Austria and Switzerland to the south, and France, Luxembourg, Belgium, and the Netherlands to the west. The nation's capital and most populous city is Berlin and its main financial centre is Frankfurt; the largest urban area is the Ruhr.\nSettlement in the territory of modern Germany began in the Lower Paleolithic, with various tribes inhabiting it from the Neolithic onward, chiefly the Celts. Various Germanic tribes have inhabited the northern parts of modern Germany since classical antiquity. A region named Germania was documented before AD 100. In 962, the King",
-        "label": "GPE",
+    "2042": {
+        "summary": "In contemporary history, the third millennium is the current millennium in the Anno Domini or Common Era, under the Gregorian calendar. It began on 1 January 2001 (MMI) and will end on 31 December 3000 (MMM), spanning the 21st to 30th centuries.\nOngoing futures studies seek to understand what will likely continue and what could plausibly change in this period and beyond.",
+        "label": "DATE",
         "agent_type": "BackgroundAgent"
     },
-    "Lewis Hamilton": {
-        "summary": "Sir Lewis Carl Davidson Hamilton (born 7 January 1985) is a British racing driver who competes in Formula One for Ferrari. Hamilton has won a joint-record seven Formula One World Drivers' Championship titles—tied with Michael Schumacher—and holds the records for most wins (105), pole positions (104), and podium finishes (202), among others.\nBorn and raised in Stevenage, Hamilton began his career in karting aged six, winning several national titles and attracting the attention of Ron Dennis, who signed him to the McLaren-Mercedes Young Driver Programme in 1998. After winning the direct-drive Karting World Cup and European Championship in 2000, Hamilton progressed to junior formulae, where his successes included winning the Formula 3 Euro Series and the GP2 Series. He subsequently signed for McLaren in 2007, becoming the first black driver to compete in Formula One at the Australian Grand Prix. In his rookie season, Hamilton won four Grands Prix and set several records as he finished run",
-        "label": "PERSON",
-        "agent_type": "PersonaAgent"
+    "2007": {
+        "summary": "2007 (MMVII) was a common year starting on Monday of the Gregorian calendar, the 2007th year of the Common Era (CE) and Anno Domini (AD) designations, the 7th  year of the 3rd millennium and the 21st century, and the  8th   year of the 2000s decade.  \n\n2007 was designated as the International Heliophysical Year and the International Polar Year.",
+        "label": "DATE",
+        "agent_type": "BackgroundAgent"
     },
-    "Monaco Grand Prix": {
-        "summary": "The Monaco Grand Prix (French: Grand Prix de Monaco) is a Formula One motor racing event held annually on the Circuit de Monaco, in late May or early June. Run since 1929, it is widely considered to be one of the most important and prestigious automobile races in the world, and is one of the races—along with the Indianapolis 500 and the 24 Hours of Le Mans—that form the Triple Crown of Motorsport. It is the only Grand Prix that does not adhere to the FIA's mandated 305-kilometre (190-mile) minimum race distance for Formula One races.\nThe race is held on a narrow course laid out in the streets of Monaco, with many elevation changes and tight corners as well as the tunnel, making it one of the most demanding circuits in Formula One. In spite of the relatively low average speeds, the Monaco circuit is a dangerous place to race due to how narrow the track is, and the race often involves the intervention of a safety car.\nThe first Monaco Grand Prix took place on 14 April 1929, and the race ",
-        "label": "EVENT",
-        "agent_type": "OutlineAgent"
+    "Silicon Valley": {
+        "summary": "Silicon Valley is a region in Northern California that is a global center for high technology and innovation. Located in the southern part of the San Francisco Bay Area, it corresponds roughly to the geographical area of the Santa Clara Valley. The term \"Silicon Valley\" refers to the area in which high-tech business has proliferated in Northern California, and it also serves as a general metonym for California's high-tech business sector.\nThe cities of Sunnyvale, Mountain View, Palo Alto and Menlo Park are frequently cited as the birthplace of Silicon Valley. Other major Silicon Valley cities are San Jose, Santa Clara, Redwood City and Cupertino. The San Jose Metropolitan Area has the third-highest GDP per capita in the world (after Zürich, Switzerland, and Oslo, Norway), according to the Brookings Institution. As of June 2021, it also had the highest percentage of homes valued at $1 million or more in the United States.\nSilicon Valley is home to many of the world's largest high-tech c",
+        "label": "LOC",
+        "agent_type": "BackgroundAgent"
+    },
+    "Dublin": {
+        "summary": "Dublin is the capital and largest city of Ireland. Situated on Dublin Bay at the mouth of the River Liffey, it is in the province of Leinster, and is bordered on the south by the Dublin Mountains, part of the Wicklow Mountains range. Dublin is the largest city by population on the island of Ireland; at the 2022 census, the city council area had a population of 592,713, while the city including suburbs had a population of 1,263,219, County Dublin had a population of 1,501,500. Various definitions of a metropolitan Greater Dublin Area exist.\nA settlement was established in the area by the Gaels during or before the 7th century, followed by the Vikings. As the Kingdom of Dublin grew, it became Ireland's principal settlement by the 12th century Anglo-Norman invasion of Ireland. The city expanded rapidly from the 17th century and was briefly the second largest in the British Empire and sixth largest in Western Europe after the Acts of Union in 1800. Following independence in 1922, Dublin be",
+        "label": "GPE",
+        "agent_type": "BackgroundAgent"
     }
 }

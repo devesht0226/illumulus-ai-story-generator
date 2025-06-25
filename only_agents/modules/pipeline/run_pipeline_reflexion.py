@@ -8,6 +8,10 @@ import csv
 import spacy
 import wikipediaapi
 from dotenv import load_dotenv
+import requests
+from PIL import Image
+from io import BytesIO
+
 
 # Load environment variables
 load_dotenv()
@@ -29,7 +33,7 @@ from modules.agents.persona.persona_agent import PersonaAgent
 from modules.agents.outline.outline_agent import OutlineAgent
 from modules.agents.narrative.narrative_agent import NarrativeAgent
 from modules.agents.reflexion.reflexion_agent import ReflexionAgent
-from modules.agents.verification.verification_agent import VerificationAgent
+
 
 # Load spaCy model
 # OLD
@@ -56,6 +60,7 @@ def save_cache():
     with open(CACHE_FILE, "w", encoding="utf-8") as f:
         json.dump(wiki_cache, f, indent=4, ensure_ascii=False)
 
+# Rag Implimentation
 def fetch_wikipedia_summary(title, label=None, agent_type=None):
     if title in wiki_cache:
         # Update agent_type if not present
@@ -157,7 +162,7 @@ def main():
     outline_agent      = OutlineAgent(client)
     narrative_agent    = NarrativeAgent(client)
     reflexion_agent    = ReflexionAgent(client)
-    verification_agent = VerificationAgent(client)
+    
 
     idea = input("  Enter your story idea: ").strip()
 
@@ -209,14 +214,9 @@ def main():
     improved = reflexion_agent.improve_story(draft, human_feedback=human_feedback)
     improved = prompt_edit("🔁 Reflexion-Refined Story (optional adjustments):", improved)
 
-    # 6) Verification
-    print("\n[6] Verifying Revised Story…")
-    report = verification_agent.verify(improved)
-    report = prompt_edit(" Verification Report (accept or adjust):", report)
-
     # Final Output
     print("\n === Final Story ===\n")
-    print(report)
+    print(improved)
 
     # Save the final story as JSON
     with open("final_story.json", "w", encoding="utf-8") as f:
