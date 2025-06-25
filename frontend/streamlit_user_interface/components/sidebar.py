@@ -38,7 +38,7 @@ def sidebar(tabs_list):
 
             # Navigate to the welcome tab to show the success message
             st.session_state.current_tab = "Welcome"
-            st.rerun()
+            st.experimental_rerun()
 
         if st.session_state.get("session_id"):
             # Place session info in a less prominent expander
@@ -61,7 +61,7 @@ def sidebar(tabs_list):
                 st.session_state.suggested_image_prompt = ""
                 st.session_state.comic_layouts = []
                 st.session_state.current_tab = "Builder" # Go to builder after clearing
-                st.rerun()
+                st.experimental_rerun()
             st.markdown('<div style="margin-top: 20px;"></div>', unsafe_allow_html=True) # Spacer
 
         # --- Navigation ---

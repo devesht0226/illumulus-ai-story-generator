@@ -36,7 +36,7 @@ def generate_initial_scene(llm, builder_elements):
             st.session_state.story_scenes.append({"type": "text", "content": new_text})
             st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
             _generate_comic_layouts() # Generate layouts for the new scene
-            st.rerun()
+            st.experimental_rerun()
 
 def construct_llm_prompt(builder_elements, current_story, user_prompt):
     """Constructs a prompt for the LLM, including builder elements and current story context."""
@@ -85,7 +85,7 @@ def add_scene_text(llm, prompt: str):
     st.session_state.story_scenes.append({"type": "text", "content": new_text})
     st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
     _generate_comic_layouts() # Generate layouts for the new scene
-    st.rerun()
+    st.experimental_rerun()
 
 def undo_last_build():
     """Removes the last element from the story_scenes list."""
@@ -93,7 +93,7 @@ def undo_last_build():
         st.session_state.story_scenes.pop()
         st.session_state.story = get_concatenated_story_text(st.session_state.story_scenes)
         _generate_comic_layouts() # Regenerate layouts after undo
-        st.rerun()
+        st.experimental_rerun()
 
 @st.cache_data(show_spinner=False)
 def get_narrator_speakers(_tts_client):
@@ -125,7 +125,7 @@ def narrate_last_scene(tts, speaker):
         # Set the flag to autoplay this specific scene's audio on the next run
         st.session_state.autoplay_audio_scene_index = last_scene_index
         _generate_comic_layouts() # Regenerate layouts to update narration icon status
-        st.rerun()
+        st.experimental_rerun()
     except Exception as e:
         st.error(f"Error narrating scene: {e}")
 
@@ -178,7 +178,7 @@ def generate_illustration(llm, img, prompt: str):
             scene_data = {"type": "image", "content": img_obj, "lore": generated_lore}
             st.session_state.story_scenes.append(scene_data)
             _generate_comic_layouts() # Generate layouts for the new scene
-            st.rerun()
+            st.experimental_rerun()
     except (ValueError, IOError) as e:
         st.error(f"🎨 Could not generate illustration: {e}")
         st.error("This might be due to a temporary issue with the image generation service. Please try again.")
