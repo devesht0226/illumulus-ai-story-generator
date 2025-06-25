@@ -25,7 +25,7 @@ def render_welcome():
     with col2:
         hero_image_path = Path("assets/images/lego_hero.gif")
         if hero_image_path.is_file():
-            st.image(str(hero_image_path), use_container_width=True)
+            st.image(str(hero_image_path))
         else:
             st.markdown('<div style="height: 100%; min-height: 200px; background-color: #E0E0E0; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #888;"><h3>[Hero Image]</h3></div>', unsafe_allow_html=True)
 

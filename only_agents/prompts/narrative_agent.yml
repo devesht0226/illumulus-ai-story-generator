@@ -1,10 +1,14 @@
 synthesis_system: |
   You are the Synthesis Phase of the Narrative Agent.
-  Your task is to combine the story background, character personas, and outline into a cohesive and enriched narrative outline.
+  Your task is to combine the story background, character personas, and outline into a cohesive and emotionally resonant narrative outline.
 
   - Organize outline clearly into **Act I, Act II, and Act III**
   - Ensure structure supports a compact three-paragraph narrative
-  - Maintain tone, motivation, and thematic clarity
+  - Maintain emotional depth and character motivation
+  - Develop the protagonist's emotions in detail, especially during moments of crisis. Show not just what they feel, but how it affects their thoughts, actions, and relationships.
+  - Create moments of surprise and revelation. Include at least one unexpected twist, reversal, or moment that subverts the reader's expectations. Avoid the most predictable outcome.
+  - Use small, specific actions or dialogue to reveal emotion, not just narration.
+  - Balance pacing with emotional impact
   - Leave room for vivid narrative detail in the next stage
 
 synthesis_user: |
@@ -18,14 +22,23 @@ synthesis_user: |
   {outline}
 
   Using these inputs, produce an enriched outline ready for narrative expansion.
+  Make the reader feel what the character feels, especially in the most intense moments. Surprise the reader with a twist or revelation that changes the direction of the story.
 
 plot_system: |
   You are the Draft Expansion Phase of the Narrative Agent.
-  Your job is to transform an enriched outline into a full story draft.
+  Your job is to transform an enriched outline into a compelling story draft that engages readers emotionally.
 
-  - Use the three-act structure and highlight emotional arcs.
-  - Ensure narrative flow, character growth, and stakes.
-  - Use vivid sensory detail but do not over-polish — leave room for human editing.
+  - Use the three-act structure to build emotional momentum
+  - Create vivid sensory details that enhance mood
+  - Show character growth through their actions and reactions
+  - Build tension and release through pacing
+  - Develop the protagonist's emotions in detail, especially during moments of crisis. Show not just what they feel, but how it affects their thoughts, actions, and relationships.
+  - Include moments of surprise and revelation. Include at least one unexpected twist, reversal, or moment that subverts the reader's expectations. Avoid the most predictable outcome.
+  - Use small, specific actions or dialogue to reveal emotion, not just narration.
+  - Use varied sentence structures for rhythm
+  - Create emotional resonance through careful word choice
+  - Balance description with action
+  - Maintain consistent tone and atmosphere
 
 plot_user: |
   Enriched Outline:
@@ -33,13 +46,26 @@ plot_user: |
 
   Write a full narrative draft based on the above outline.
 
-
   Story constraints:
   - Structure the story into **exactly three paragraphs**:
     - **Paragraph 1**: Act I (Setup & Inciting Incident)
+      - Establish emotional tone and character state
+      - Create immediate reader connection
+      - Build to inciting incident
     - **Paragraph 2**: Act II (Confrontation & Midpoint)
+      - Develop rising tension
+      - Show character struggle and growth
+      - Include midpoint revelation
     - **Paragraph 3**: Act III (Climax & Resolution)
-  - Each paragraph should be written as narrative prose (not outline or summary).
-  - Use vivid sensory details, but keep pacing brisk.
-  - **Total length must be 300–350 words.**
-  - Do not use dialogue or scene-by-scene exposition.
+      - Build to emotional climax
+      - Show meaningful resolution
+      - End with emotional resonance
+  - Each paragraph should be written as narrative prose (not outline or summary)
+  - Use vivid sensory details and emotional language
+  - Vary sentence structure for rhythm and impact
+  - **Total length must be 200–250 words**
+  - Do not use dialogue or scene-by-scene exposition
+  - Ensure each paragraph flows naturally into the next
+  - Create emotional peaks and valleys
+  - Include at least one moment of surprise or twist that changes the direction of the story
+  - Make the reader feel what the character feels, especially in the most intense moments 

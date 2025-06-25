@@ -1,7 +1,7 @@
 import streamlit as st
 from llm_client import LLMClient
 from image_client import WebisImageClient
-from tts_client import CoquiTTSClient
+from tts_client import CoquiTTSClient, DummyTTSClient
 import config
 
 # No changes needed in this file
@@ -21,8 +21,12 @@ def get_image_client() -> WebisImageClient:
 
 
 @st.cache_resource
-def get_tts() -> CoquiTTSClient:
+def get_tts():
     """Initialize and cache the TTS client."""
-    return CoquiTTSClient(
-        model_name=config.get_setting("tts_model_name")
-    )
+    try:
+        return CoquiTTSClient(
+            model_name=config.get_setting("tts_model_name")
+        )
+    except ImportError:
+        st.warning("TTS functionality not available. Text-to-speech features will be disabled.")
+        return DummyTTSClient()

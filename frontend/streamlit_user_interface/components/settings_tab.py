@@ -14,7 +14,7 @@ def render_settings():
         selected_theme = st.selectbox("Select a Color Theme", options=theme_names, index=theme_names.index(current_theme) if current_theme in theme_names else 0)
         if selected_theme != current_theme:
             apply_theme(selected_theme)
-            st.rerun()
+            st.experimental_rerun()
 
     with st.expander("LLM Configuration"):
         endpoint = st.text_input("Endpoint", value=config.get_setting("llm_endpoint"))
