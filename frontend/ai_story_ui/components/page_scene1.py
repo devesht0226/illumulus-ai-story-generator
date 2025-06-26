@@ -8,17 +8,18 @@ def render_page():
         st.markdown("<div style='font-size: 3rem; text-align: center;'>🖼️</div>", unsafe_allow_html=True)
         st.markdown("<div class='illumulus-field-heading'>Scene 1</div>", unsafe_allow_html=True)
 
-        # Load the first paragraph from final_story.json
+        # Load the first paragraph from final_story.json, skipping <story> tag
         story_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../only_agents/final_story.json'))
         first_paragraph = "[Story not found]"
         if os.path.exists(story_path):
             with open(story_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
                 story = data.get('story', '')
-                # Split by double newlines or period for first paragraph
+                # Remove <story> tag if present
+                story = story.lstrip('<story>').lstrip().replace('\r', '')
                 paragraphs = [p.strip() for p in story.split('\n\n') if p.strip()]
-                if not paragraphs:
-                    paragraphs = [p.strip() for p in story.split('.') if p.strip()]
+                # Remove any paragraph that is just <story> or empty
+                paragraphs = [p for p in paragraphs if p.lower() != '<story>' and p]
                 if paragraphs:
                     first_paragraph = paragraphs[0]
 
