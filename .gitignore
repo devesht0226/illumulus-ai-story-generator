@@ -49,4 +49,4 @@ only_agents/modules/pipeline/run_pipeline_headless.py
 only_agents/modules/pipeline/streamlit_run.py
 openvoice/
 user_interface/
-only_agents/requirements.txt
+story_image/
