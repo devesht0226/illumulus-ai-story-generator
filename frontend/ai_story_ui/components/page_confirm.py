@@ -20,7 +20,7 @@ def render_page():
         <br>
         """, unsafe_allow_html=True)
         with st.container():
-            st.markdown('<div class="green-btn">', unsafe_allow_html=True)
+            st.markdown('<div class="green-btn" style="display: flex; justify-content: center;">', unsafe_allow_html=True)
             if st.button("Generate Story", key="generate_story"):
                 st.session_state.page_idx = 4
                 st.rerun()

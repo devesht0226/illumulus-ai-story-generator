@@ -22,16 +22,10 @@ def render_page():
                     st.session_state.genre_select = genre
                 st.markdown(f'<div style="{card_style}">{genre}</div>', unsafe_allow_html=True)
         st.markdown("<br>", unsafe_allow_html=True)
-        if st.button("Review & Confirm", key="review_confirm", help="Go to confirmation", type="primary", use_container_width=True):
-            st.session_state.page_idx = 3
-            st.rerun()
-        st.markdown("""
-        <style>
-        .stButton > button {width: 100%;}
-        .stButton > button {margin-bottom: 0.5rem;}
-        .stButton > button {font-weight: bold;}
-        .stButton > button {background: #22bb33; color: #fff; border-radius: 8px; border: none;}
-        .stButton > button:hover {background: #1e9c2f;}
-        </style>
-        """, unsafe_allow_html=True)
+        with st.container():
+            st.markdown('<div class="green-btn" style="display: flex; justify-content: center;">', unsafe_allow_html=True)
+            if st.button("Next ➡️", key="genre_next"):
+                st.session_state.page_idx = 3
+                st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
     central_box(content) 

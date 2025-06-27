@@ -8,11 +8,4 @@ def render_page():
         st.markdown("<div class='illumulus-field-heading'>Begin Your Story Journey</div>", unsafe_allow_html=True)
         idea = st.text_area("Story Idea", placeholder="Enter your story idea…", key="story_idea", height=180, label_visibility="collapsed")
         st.markdown("<br>", unsafe_allow_html=True)
-        disabled = not bool(idea.strip())
-        with st.container():
-            st.markdown('<div class="green-btn">', unsafe_allow_html=True)
-            if st.button("Next: Capture You", disabled=disabled, key="next_capture_you"):
-                st.session_state.page_idx = 1
-                st.rerun()
-            st.markdown('</div>', unsafe_allow_html=True)
     central_box(content) 

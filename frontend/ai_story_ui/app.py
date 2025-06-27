@@ -12,24 +12,31 @@ PAGES = [
     ("Feedback", page_feedback.render_page),
 ]
 
+# Pages that should NOT show the navigation bar
+NO_NAV_PAGES = {7}  # Only Feedback page has no nav
+
+# Pages that should show only Next/Back (centered, green)
+CUSTOM_NAV_PAGES = {2, 3}  # Genre, Confirm
+
 def main():
     st.set_page_config(page_title="AI Story Writing App", layout="centered", initial_sidebar_state="collapsed")
     if "page_idx" not in st.session_state:
         st.session_state.page_idx = 0
     page_name, page_func = PAGES[st.session_state.page_idx]
     page_func()
-    # Navigation controls (for demo, not shown on last page)
-    nav_col1, nav_col2 = st.columns([1,1])
-    with nav_col1:
-        if st.session_state.page_idx > 0:
-            if st.button("⬅️ Back", key="nav_back"):
-                st.session_state.page_idx -= 1
-                st.rerun()
-    with nav_col2:
-        if st.session_state.page_idx < len(PAGES)-1:
-            if st.button("Next ➡️", key="nav_next"):
-                st.session_state.page_idx += 1
-                st.rerun()
+    # Navigation controls (centered, green, on all pages except feedback)
+    if st.session_state.page_idx not in NO_NAV_PAGES:
+        with st.container():
+            st.markdown('<div class="green-btn" style="display: flex; justify-content: center; gap: 1.5rem;">', unsafe_allow_html=True)
+            if st.session_state.page_idx > 0:
+                if st.button("⬅️ Back", key="nav_back"):
+                    st.session_state.page_idx -= 1
+                    st.rerun()
+            if st.session_state.page_idx < len(PAGES)-1 and st.session_state.page_idx not in CUSTOM_NAV_PAGES:
+                if st.button("Next ➡️", key="nav_next"):
+                    st.session_state.page_idx += 1
+                    st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main() 

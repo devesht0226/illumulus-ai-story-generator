@@ -6,6 +6,7 @@ import json
 def render_page():
     def content():
         st.markdown("<div style='font-size: 3rem; text-align: center;'>🖼️</div>", unsafe_allow_html=True)
+        st.image("https://cdn-icons-png.flaticon.com/512/182/182292.png", width=64)
         st.markdown("<div class='illumulus-field-heading'>Scene 1</div>", unsafe_allow_html=True)
 
         # Load the first paragraph from final_story.json, skipping <story> tag
@@ -39,10 +40,4 @@ def render_page():
 
         st.markdown(f"**Scene 1 Narrative:**\n{first_paragraph}")
         st.button("Play Narration", key="play_scene1")
-        with st.container():
-            st.markdown('<div class="green-btn">', unsafe_allow_html=True)
-            if st.button("Next: Scene 2", key="next_scene2"):
-                st.session_state.page_idx = 5
-                st.rerun()
-            st.markdown('</div>', unsafe_allow_html=True)
     central_box(content)
