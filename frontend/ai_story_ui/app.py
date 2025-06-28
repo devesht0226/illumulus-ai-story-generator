@@ -1,6 +1,11 @@
 import streamlit as st
-from components import page_idea, page_camera, page_genre, page_confirm, page_scene1, page_scene2, page_scene3, page_feedback
+from components import (
+    page_idea, page_camera, page_genre, 
+    page_confirm, page_scene1, page_scene2, 
+    page_scene3, page_feedback
+)
 
+# List of pages with their render functions
 PAGES = [
     ("Story Idea", page_idea.render_page),
     ("Camera & Character", page_camera.render_page),
@@ -12,31 +17,51 @@ PAGES = [
     ("Feedback", page_feedback.render_page),
 ]
 
-# Pages that should NOT show the navigation bar
-NO_NAV_PAGES = {7}  # Only Feedback page has no nav
+# Pages that should NOT show navigation
+NO_NAV_PAGES = {7}  # Feedback page
 
-# Pages that should show only Next/Back (centered, green)
+# Pages with custom Next/Back only (centered, green)
 CUSTOM_NAV_PAGES = {2, 3}  # Genre, Confirm
 
+
 def main():
-    st.set_page_config(page_title="AI Story Writing App", layout="centered", initial_sidebar_state="collapsed")
+    st.set_page_config(
+        page_title="AI Story Writing App",
+        layout="centered",
+        initial_sidebar_state="collapsed"
+    )
+
+    # Initialize page index if not in session
     if "page_idx" not in st.session_state:
         st.session_state.page_idx = 0
+
+    # Render current page
     page_name, page_func = PAGES[st.session_state.page_idx]
     page_func()
-    # Navigation controls (centered, green, on all pages except feedback)
+
+    # Navigation controls
     if st.session_state.page_idx not in NO_NAV_PAGES:
         with st.container():
-            st.markdown('<div class="green-btn" style="display: flex; justify-content: center; gap: 1.5rem;">', unsafe_allow_html=True)
+            st.markdown(
+                '<div class="green-btn" style="display: flex; justify-content: center; gap: 1.5rem;">',
+                unsafe_allow_html=True
+            )
+
+            # Back Button
             if st.session_state.page_idx > 0:
                 if st.button("⬅️ Back", key="nav_back"):
                     st.session_state.page_idx -= 1
-                    st.rerun()
-            if st.session_state.page_idx < len(PAGES)-1 and st.session_state.page_idx not in CUSTOM_NAV_PAGES:
+                    st._rerun()  # ✔️ Use _rerun() safely
+
+            # Next Button (skip for CUSTOM_NAV_PAGES)
+            if (st.session_state.page_idx < len(PAGES) - 1 and 
+                st.session_state.page_idx not in CUSTOM_NAV_PAGES):
                 if st.button("Next ➡️", key="nav_next"):
                     st.session_state.page_idx += 1
-                    st.rerun()
+                    st._rerun()  # ✔️ Use _rerun()
+
             st.markdown('</div>', unsafe_allow_html=True)
 
+
 if __name__ == "__main__":
-    main() 
+    main()
