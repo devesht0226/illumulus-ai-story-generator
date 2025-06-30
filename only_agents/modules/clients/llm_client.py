@@ -30,11 +30,16 @@ class LLMClient:
         else:
             # Default path: <project_root>/configs/api_config.yml
             llm_client_file_dir = os.path.dirname(os.path.abspath(__file__))
-            # Go up two levels from .../modules/clients/ to .../agentic_story/
-            project_root = os.path.abspath(
+            # Go up two levels from .../modules/clients/ to .../only_agents/
+            only_agents_root = os.path.abspath(
                 os.path.join(llm_client_file_dir, os.pardir, os.pardir)
             )
-            cfg_path = os.path.join(project_root, "configs", "api_config.yml")
+            cfg_path = os.path.join(only_agents_root, "configs", "api_config.yml")
+
+        # Always resolve cfg_path to absolute path
+        cfg_path = os.path.abspath(cfg_path)
+        if not os.path.exists(cfg_path):
+            raise FileNotFoundError(f"Config file not found: {cfg_path}")
 
         with open(cfg_path, "r") as f:
             cfg = yaml.safe_load(f)

@@ -78,3 +78,10 @@ def render_page():
     st.write(f"**Age Range:** {st.session_state.get('char_age', 'Not set')}")
     st.write(f"**Emotion:** {st.session_state.get('char_expression', 'Not set')}")
     st.write(f"**Number of Persons:** {st.session_state.get('char_num_persons', 'Not set')}")
+
+    # Centered Next button (no Back button)
+    st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
+    if st.button("Next ➡️", key="camera_next", use_container_width=False):
+        st.session_state.page_idx = 2  # Genre page
+        st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
