@@ -21,7 +21,7 @@ PAGES = [
 NO_NAV_PAGES = {7}  # Feedback page
 
 # Pages with custom Next/Back only (centered, green)
-CUSTOM_NAV_PAGES = {2, 3}  # Genre, Confirm
+CUSTOM_NAV_PAGES = {0, 1, 2, 3, 4}  # Story Idea, Camera & Character, Genre, Confirm, Scene 1
 
 
 def main():
@@ -47,8 +47,8 @@ def main():
                 unsafe_allow_html=True
             )
 
-            # Back Button
-            if st.session_state.page_idx > 0:
+            # Back Button (hide on pages 1, 2, 3)
+            if st.session_state.page_idx > 0 and st.session_state.page_idx not in {1, 2, 3}:
                 if st.button("⬅️ Back", key="nav_back"):
                     st.session_state.page_idx -= 1
                     st._rerun()  # ✔️ Use _rerun() safely
