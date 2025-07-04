@@ -1,9 +1,18 @@
+import sys
+import os
 import streamlit as st
+import uuid
+
+# Add project root to sys.path to allow imports from other directories
+project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
 from components import (
     page_idea, page_camera, page_genre, 
-    page_confirm, page_scene1, page_scene2, 
-    page_scene3, page_feedback
+    page_confirm, page_feedback
 )
+from components.scene_utils import create_scene_page
 
 # List of pages with their render functions
 PAGES = [
@@ -11,9 +20,9 @@ PAGES = [
     ("Camera & Character", page_camera.render_page),
     ("Genre", page_genre.render_page),
     ("Confirm", page_confirm.render_page),
-    ("Scene 1", page_scene1.render_page),
-    ("Scene 2", page_scene2.render_page),
-    ("Scene 3", page_scene3.render_page),
+    ("Scene 1", create_scene_page(scene_num=1, custom_nav=True)),
+    ("Scene 2", create_scene_page(scene_num=2)),
+    ("Scene 3", create_scene_page(scene_num=3)),
     ("Feedback", page_feedback.render_page),
 ]
 
@@ -30,8 +39,10 @@ def main():
         layout="centered",
         initial_sidebar_state="collapsed"
     )
-
-    # Initialize page index if not in session
+    
+    # Initialize session state for uuid and page index if they don't exist
+    if 'myuuid' not in st.session_state:
+        st.session_state.myuuid = str(uuid.uuid4())
     if "page_idx" not in st.session_state:
         st.session_state.page_idx = 0
 
@@ -51,14 +62,14 @@ def main():
             if st.session_state.page_idx > 0 and st.session_state.page_idx not in {1, 2, 3}:
                 if st.button("⬅️ Back", key="nav_back"):
                     st.session_state.page_idx -= 1
-                    st._rerun()  # ✔️ Use _rerun() safely
+                    st.rerun()
 
             # Next Button (skip for CUSTOM_NAV_PAGES)
             if (st.session_state.page_idx < len(PAGES) - 1 and 
                 st.session_state.page_idx not in CUSTOM_NAV_PAGES):
                 if st.button("Next ➡️", key="nav_next"):
                     st.session_state.page_idx += 1
-                    st._rerun()  # ✔️ Use _rerun()
+                    st.rerun()
 
             st.markdown('</div>', unsafe_allow_html=True)
 

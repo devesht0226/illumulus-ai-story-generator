@@ -4,16 +4,11 @@ import asyncio
 import sys
 import os
 import json
-
+from frontend.ai_story_ui.config import STORY_GENERATION_DEFAULTS
+# Import the refactored pipeline and its data classes
+from only_agents.modules.pipeline.streamlit_pipeline_reflexion import run_stepwise_story_pipeline, StoryContext, StoryResult
 # Use temp file in ai_story_ui folder
 TEMP_FILE_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'temp_story_inputs.json'))
-
-# Add only_agents to sys.path for import
-AGENTS_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../only_agents'))
-if AGENTS_PATH not in sys.path:
-    sys.path.insert(0, AGENTS_PATH)
-
-from modules.pipeline.streamlit_pipeline_reflexion import run_stepwise_story_pipeline
 
 def load_story_inputs():
     temp_path = TEMP_FILE_PATH
@@ -73,23 +68,56 @@ def render_page():
         # Centered Generate Story button with proper styling
         st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
         if st.button("Generate Story", key="generate_story", use_container_width=False):
-            if not edited_idea:
-                st.error("Please enter a story idea first!")
-                return
-            if not edited_genre:
-                st.error("Please select a genre first!")
-                return
-            
-            # Store the edited inputs for background generation
-            st.session_state['pending_story_idea'] = edited_idea
-            st.session_state['pending_genre'] = edited_genre
-            st.session_state['pending_age'] = edited_age
-            st.session_state['pending_emotion'] = edited_emotion
-            st.session_state['pending_name'] = edited_name
-            st.session_state['story_generation_started'] = True
-            
-            # Navigate to Scene 1 immediately
-            st.session_state.page_idx = 4  # Scene 1 page
-            st.rerun()
+            with st.spinner("Crafting your unique story... This may take a moment."):
+                if not edited_idea:
+                    st.error("Please enter a story idea first!")
+                    return
+                if not edited_genre:
+                    st.error("Please select a genre first!")
+                    return
+                
+                # Ensure we have a UUID for this session
+                session_uuid = st.session_state.get('myuuid')
+                if not session_uuid:
+                    st.error("Session ID is missing. Please refresh and try again.")
+                    return
+
+                # Store the edited inputs for background generation
+                st.session_state['uuid'] = session_uuid
+                st.session_state['pending_story_idea'] = edited_idea
+                st.session_state['pending_genre'] = edited_genre
+                st.session_state['pending_age'] = edited_age
+                st.session_state['pending_emotion'] = edited_emotion
+                st.session_state['pending_name'] = edited_name
+                
+                # Run the story generation pipeline before navigating
+                try:
+                    # Create the context object for the pipeline
+                    story_ctx = StoryContext(
+                        uuid=session_uuid,
+                        idea=edited_idea,
+                        genre=edited_genre,
+                        tone=edited_emotion,
+                        audience=edited_age,
+                        uploaded_background=None,
+                        uploaded_personas=None,
+                        human_feedback_text="",
+                        **STORY_GENERATION_DEFAULTS
+                    )
+
+                    # Call the pipeline with the single context object
+                    result: StoryResult = asyncio.run(run_stepwise_story_pipeline(story_ctx))
+
+                    if result.error:
+                        st.error(f"An error occurred during story generation: {result.error}")
+                    else:
+                        st.session_state['story_generation_started'] = True
+                        # Navigate to Scene 1 after generation is complete
+                        st.session_state.page_idx = 4
+                        st.rerun()
+
+                except Exception as e:
+                    st.error(f"An error occurred during story generation: {e}")
+
         st.markdown('</div>', unsafe_allow_html=True)
     central_box(content) 
