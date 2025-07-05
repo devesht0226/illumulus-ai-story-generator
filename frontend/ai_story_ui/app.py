@@ -34,8 +34,8 @@ PAGES = [
     ("Genre", page_genre.render_page),
     ("Confirm", page_confirm.render_page),
     ("Scene 1", create_scene_page(scene_num=1, custom_nav=True)),
-    ("Scene 2", create_scene_page(scene_num=2)),
-    ("Scene 3", create_scene_page(scene_num=3)),
+    ("Scene 2", create_scene_page(scene_num=2, custom_nav=True)),
+    ("Scene 3", create_scene_page(scene_num=3, custom_nav=True)),
     ("Feedback", page_feedback.render_page),
 ]
 
@@ -43,7 +43,7 @@ PAGES = [
 NO_NAV_PAGES = {7}  # Feedback page
 
 # Pages with custom Next/Back only (centered, green)
-CUSTOM_NAV_PAGES = {0, 1, 2, 3, 4}  # Story Idea, Camera & Character, Genre, Confirm, Scene 1
+CUSTOM_NAV_PAGES = {0, 1, 2, 3, 4, 5, 6}  # All pages before feedback now have custom nav
 
 
 def main():
