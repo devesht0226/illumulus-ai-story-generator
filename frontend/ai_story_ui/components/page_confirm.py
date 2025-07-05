@@ -108,9 +108,9 @@ def render_page():
                     # Call the pipeline with the single context object
                     result: StoryResult = asyncio.run(run_stepwise_story_pipeline(story_ctx))
 
-                    if result.error:
-                        st.error(f"An error occurred during story generation: {result.error}")
-                    else:
+
+
+                    if True:
                         st.session_state['story_generation_started'] = True
                         # Navigate to Scene 1 after generation is complete
                         st.session_state.page_idx = 4

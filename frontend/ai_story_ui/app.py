@@ -13,7 +13,7 @@ if project_root not in sys.path:
 # --- DEV MODE TOGGLE ---
 # Set this to True to automatically generate a story on first load for faster testing.
 # Set to False for the normal, multi-step user flow.
-DEV_AUTO_START_GENERATION = True
+DEV_AUTO_START_GENERATION = False
 
 # Conditionally import generation modules only when in dev mode
 if DEV_AUTO_START_GENERATION:
