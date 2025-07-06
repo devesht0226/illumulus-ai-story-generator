@@ -3,6 +3,7 @@ import re
 import streamlit as st
 from pathlib import Path
 from only_agents.modules.utils.scene_loader import SceneManager
+from .layout import central_box
 
 # The root of the entire project, to correctly locate the 'only_agents' output directory.
 # The current file is at .../frontend/ai_story_ui/components/scene_utils.py
@@ -64,7 +65,7 @@ def display_scene_content(scene_num: int):
 
     with col1:
         if image_path:
-            st.image(image_path, use_column_width=True)
+            st.image(image_path)
         else:
             # Placeholder for missing image
             st.markdown(
@@ -87,50 +88,58 @@ def display_scene_content(scene_num: int):
         if match:
             text = match.group(1).strip()
 
-        # Custom styled text container for better readability and scrolling
+        # Display text directly on the page, removing the fixed-height scrolling div.
+        # This allows the page to scroll naturally for better readability.
         st.markdown(
-            f"""
-            <div style="height: 400px; overflow-y: auto; padding: 1rem; border: 1px solid #eee; border-radius: 10px; background-color: #fcfcfc; font-size: 1.1rem; line-height: 1.6;">
-                {text}
-            </div>
-            """,
+            f"<div class='story-text'>{text}</div>",
             unsafe_allow_html=True,
         )
 
 
 def create_scene_page(scene_num: int, custom_nav: bool = False):
     def render_page():
-        # Title and progress indicator
-        st.markdown(f"## Scene {scene_num}")
-        st.caption(f"Part {scene_num} of 3")
-        st.divider()
+        # This inner function defines the page content.
+        def page_content():
+            # Title and progress indicator
+            st.markdown(f"## Scene {scene_num}")
+            st.caption(f"Part {scene_num} of 3")
+            st.divider()
 
-        # Display image and text content in a two-column layout
-        display_scene_content(scene_num)
+            # Display image and text content in a two-column layout
+            display_scene_content(scene_num)
 
-        # Navigation buttons below the content, using columns for alignment
-        st.write("")  # Spacer
-        back_pressed, next_pressed = False, False
-        nav_cols = st.columns([1, 1, 1])
+            # Navigation buttons with improved styling and layout
+            st.write("") # Spacer
+            st.divider()
+            back_pressed, next_pressed = False, False
+            nav_cols = st.columns([1, 5, 1]) # Use unequal columns to push buttons to the sides
 
-        with nav_cols[0]:
-            if scene_num > 1:
-                if st.button("⬅️ Back", key=f"btn_back_{scene_num}", use_container_width=True):
-                    back_pressed = True
-        
-        with nav_cols[2]:
-            if scene_num < 3:
-                if st.button("Next Scene ➡️", key=f"btn_next_{scene_num}", use_container_width=True):
-                    next_pressed = True
-            else:
-                if st.button("Finish & Rate Story ⭐", key="btn_finish_story", use_container_width=True):
-                    next_pressed = True
+            with nav_cols[0]:
+                if scene_num > 1:
+                    st.markdown('<div class="nav-button-secondary">', unsafe_allow_html=True)
+                    if st.button("⬅️ Back", key=f"btn_back_{scene_num}"):
+                        back_pressed = True
+                    st.markdown('</div>', unsafe_allow_html=True)
+            
+            with nav_cols[2]:
+                st.markdown('<div class="nav-button-primary">', unsafe_allow_html=True)
+                if scene_num < 3:
+                    if st.button("Next Scene ➡️", key=f"btn_next_{scene_num}"):
+                        next_pressed = True
+                else:
+                    if st.button("Finish & Rate Story ⭐", key="btn_finish_story"):
+                        next_pressed = True
+                st.markdown('</div>', unsafe_allow_html=True)
 
-        if custom_nav:
-            if back_pressed:
-                st.session_state.page_idx -= 1
-                st.rerun()
-            elif next_pressed:
-                st.session_state.page_idx += 1
-                st.rerun()
+            if custom_nav:
+                if back_pressed:
+                    st.session_state.page_idx -= 1
+                    st.rerun()
+                elif next_pressed:
+                    st.session_state.page_idx += 1
+                    st.rerun()
+
+        # Wrap the page content in the central_box layout for consistent styling
+        central_box(page_content)
+
     return render_page

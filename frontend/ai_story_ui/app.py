@@ -111,8 +111,8 @@ def main():
                 unsafe_allow_html=True
             )
 
-            # Back Button (hide on pages 1, 2, 3)
-            if st.session_state.page_idx > 0 and st.session_state.page_idx not in {1, 2, 3}:
+            # Back Button (hide on pages with custom navigation)
+            if st.session_state.page_idx > 0 and st.session_state.page_idx not in CUSTOM_NAV_PAGES:
                 if st.button("⬅️ Back", key="nav_back"):
                     st.session_state.page_idx -= 1
                     st.rerun()

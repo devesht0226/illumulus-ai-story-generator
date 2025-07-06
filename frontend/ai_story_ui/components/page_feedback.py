@@ -5,6 +5,7 @@ from PIL import Image, ImageOps
 import os
 import re
 import time
+import uuid
 import csv
 
 # Paths to logos
@@ -248,7 +249,9 @@ def render_page():
                     os.startfile(pdf_path, 'print')
                 except Exception as e:
                     st.error(f"Direct print failed: {e}")
+                # Reset the session for a new story
                 st.session_state.page_idx = 0
+                st.session_state.myuuid = str(uuid.uuid4())
                 st.rerun()
             st.markdown('</div>', unsafe_allow_html=True)
     central_box(content)
