@@ -7,7 +7,7 @@ from only_agents.modules.utils.scene_loader import SceneManager
 # The root of the entire project, to correctly locate the 'only_agents' output directory.
 # The current file is at .../frontend/ai_story_ui/components/scene_utils.py
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-print(f"APP_ROOT in scene_utils : {APP_ROOT}")
+
 # The directory where the story generation pipeline saves its output files.
 OUTPUT_ROOT = PROJECT_ROOT / "only_agents"
 
