@@ -68,65 +68,57 @@ def render_page():
         # Centered Generate Story button with proper styling
         st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
         if st.button("Generate Story", key="generate_story", use_container_width=False):
-            if not edited_idea or not edited_genre:
-                st.error("Please provide both a story idea and a genre.")
-                return
+            with st.spinner("Crafting your unique story... This may take a moment."):
+                if not edited_idea:
+                    st.error("Please enter a story idea first!")
+                    return
+                if not edited_genre:
+                    st.error("Please select a genre first!")
+                    return
+                
+                # Ensure we have a UUID for this session
+                session_uuid = st.session_state.get('myuuid')
+                if not session_uuid:
+                    st.error("Session ID is missing. Please refresh and try again.")
+                    return
 
-            session_uuid = st.session_state.get('myuuid')
-            if not session_uuid:
-                st.error("Session ID is missing. Please refresh and try again.")
-                return
-
-            # Use st.status for a dynamic progress indicator
-            with st.status("Kicking off the story engine...", expanded=True) as status:
-                # NOTE: This requires modifying `run_stepwise_story_pipeline`
-                # to accept a callback function that updates the status.
-                def status_callback(message):
-                    status.update(label=message)
-
-                # Store inputs in session state
-                st.session_state.update({
-                    'uuid': session_uuid,
-                    'pending_story_idea': edited_idea,
-                    'pending_genre': edited_genre,
-                    'pending_age': edited_age,
-                    'pending_emotion': edited_emotion,
-                    'pending_name': edited_name,
-                })
-
-                story_ctx = StoryContext(
-                    uuid=session_uuid,
-                    idea=edited_idea,
-                    genre=edited_genre,
-                    tone=edited_emotion,
-                    audience=edited_age,
-                    **STORY_GENERATION_DEFAULTS
-                )
-
+                # Store the edited inputs for background generation
+                st.session_state['uuid'] = session_uuid
+                st.session_state['pending_story_idea'] = edited_idea
+                st.session_state['pending_genre'] = edited_genre
+                st.session_state['pending_age'] = edited_age
+                st.session_state['pending_emotion'] = edited_emotion
+                st.session_state['pending_name'] = edited_name
+                
+                # Run the story generation pipeline before navigating
                 try:
-                    # Pass the callback to the pipeline
-                    # Example steps the pipeline might report:
-                    # status_callback("Step 1/5: Generating story outline...")
-                    # status_callback("Step 2/5: Creating character personas...")
-                    # status_callback("Step 3/5: Writing the first draft...")
-                    # status_callback("Step 4/5: Illustrating scenes...")
-                    # status_callback("Step 5/5: Finalizing your story...")
+                    # Create the context object for the pipeline
+                    story_ctx = StoryContext(
+                        uuid=session_uuid,
+                        idea=edited_idea,
+                        genre=edited_genre,
+                        tone=edited_emotion,
+                        audience=edited_age,
+                        uploaded_background=None,
+                        uploaded_personas=None,
+                        human_feedback_text="",
+                        **STORY_GENERATION_DEFAULTS
+                    )
+
+                    # Call the pipeline with the single context object
                     result: StoryResult = asyncio.run(run_stepwise_story_pipeline(story_ctx))
 
                     if result and not result.error:
-                        status.update(label="Story generation complete!", state="complete", expanded=False)
                         st.session_state['story_generation_started'] = True
+                        # Navigate to Scene 1 after generation is complete
                         st.session_state.page_idx = 4
                         st.rerun()
                     elif result and result.error:
-                        status.update(label="Generation failed.", state="error")
                         st.error(f"Story generation failed: {result.error}")
                     else:
-                        status.update(label="Generation failed.", state="error")
                         st.error("Story generation failed with an unknown error.")
 
                 except Exception as e:
-                    status.update(label="An unexpected error occurred.", state="error")
                     st.error(f"An error occurred during story generation: {e}")
 
         st.markdown('</div>', unsafe_allow_html=True)

@@ -79,10 +79,6 @@ def main():
                 genre=story_inputs["genre"],
                 tone=story_inputs["emotion"],
                 audience=story_inputs["age"],
-                uploaded_background=None,
-                uploaded_personas=None,
-                human_feedback_text="",
-                **STORY_GENERATION_DEFAULTS
             )
 
             try:
