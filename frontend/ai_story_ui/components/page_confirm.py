@@ -6,9 +6,9 @@ import os
 import json
 from frontend.ai_story_ui.config import STORY_GENERATION_DEFAULTS
 # Import the refactored pipeline and its data classes
-# from only_agents.modules.pipeline.streamlit_pipeline_reflexion import run_stepwise_story_pipeline, StoryContext, StoryResult
-from only_agents.modules.pipeline.runner import run_stepwise_story_pipeline
-from only_agents.modules.pipeline.shared import StoryContext, StoryResult
+from only_agents.modules.pipeline.streamlit_pipeline_reflexion import run_stepwise_story_pipeline, StoryContext, StoryResult
+# from only_agents.modules.pipeline.runner import run_stepwise_story_pipeline
+# from only_agents.modules.pipeline.shared import StoryContext, StoryResult
 
 # Use temp file in ai_story_ui folder
 TEMP_FILE_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'temp_story_inputs.json'))
