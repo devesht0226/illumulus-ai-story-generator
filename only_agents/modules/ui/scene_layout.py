@@ -51,7 +51,7 @@ def render_scene_layout(
     with cols[0]:
         if image_url:
             try:
-                st.image(image_url, use_container_width=True)
+                st.image(image_url)
             except Exception:
                 st.warning("Could not load image.")
         else:

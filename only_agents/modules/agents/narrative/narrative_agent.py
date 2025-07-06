@@ -17,13 +17,13 @@ class NarrativeAgent:
             self.plot_user
         ) = load_narrative_prompts()
 
-    def generate(self, background: str, personas: str, outline: str) -> str:
+    def generate(self, background: str, personas: str, outline: str, UUID) -> str:
         """
         Generates a complete story draft from background, personas, and outline.
         Internally performs synthesis and plot expansion.
         """
         enriched_outline = self._synthesize_outline(background, personas, outline)
-        draft = self._expand_to_draft(enriched_outline)
+        draft = self._expand_to_draft(enriched_outline , UUID)
         return draft
 
     def _synthesize_outline(self, background: str, personas: str, outline: str) -> str:
@@ -38,8 +38,8 @@ class NarrativeAgent:
         ]
         return self.client.send(messages, stream=False, agent_name="NarrativeAgent-Synthesis")
 
-    def _expand_to_draft(self, enriched_outline: str) -> str:
-        user_content = self.plot_user.format(outline=enriched_outline)
+    def _expand_to_draft(self, enriched_outline: str, UUID:str) -> str:
+        user_content = self.plot_user.format(outline=enriched_outline , UUID = UUID)
         messages = [
             {"role": "system", "content": self.plot_system},
             {"role": "user", "content": user_content}

@@ -20,21 +20,24 @@ evaluation: |
   {story}
 
 revision: |
-  The story below was reviewed. Please revise it based on the following combined feedback:
-
-  Feedback:
+  Based on this **feedback**:
   {feedback}
 
-  Story:
-  {story}
+  Please **revise** the following JSON story to improve tone, clarity and fix any issues—keeping the exact same schema:
 
-  Rewrite instructions:
-  - Story must be **exactly three paragraphs** (Act I, Act II, Act III/Climax)
-  - **Length must be 300–350 words**
-  - Wrap the story in <story></story> tags
-  - **Do not include any <words> tags or "(X words)" counters**
-  - Maintain author tone and improve clarity and flow
-  - Do not include any other commentary or headings
+  {{
+    "user_id": "{UUID}",
+    "scenes": [
+      {{ "id": 1, "title": "Scene 1", "image": null, "paragraphs": ["…","…","…"], "metadata": {{}} }},
+      {{ "id": 2, "title": "Scene 2", "image": null, "paragraphs": ["…","…","…"], "metadata": {{}} }},
+      {{ "id": 3, "title": "Scene 3", "image": null, "paragraphs": ["…","…","…"], "metadata": {{}} }}
+    ]
+  }}
+
+  Instructions:
+  - Fill `{UUID}` with the original user_id.
+  - Keep each scene to ~100 words total.
+  - Only output the raw JSON—no markdown or commentary.
 
 feedback: |
   Story Draft:

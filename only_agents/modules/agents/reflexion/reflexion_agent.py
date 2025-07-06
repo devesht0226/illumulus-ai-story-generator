@@ -20,7 +20,7 @@ class ReflexionAgent:
     Agent that evaluates and improves a story using LLM and human feedback,
     repeating the process until the story scores ≥ 9 or retry limit is reached.
     """
-    def __init__(self, client: LLMClient = None, max_retries: int = 2):
+    def __init__(self, client: LLMClient = None, max_retries: int = 0):
         self.client = client or LLMClient()
         self.max_retries = max_retries
         self.system_prompt, self.eval_template, self.revision_template, self.feedback_prompt = load_reflexion_prompts()
@@ -36,22 +36,22 @@ class ReflexionAgent:
         ]
         return self.client.send(messages, stream=False, agent_name="LLMFeedback")
 
-    def get_human_feedback(self) -> str:
-        """
-        Prompt user via CLI to enter human feedback line by line. Terminates on 'END'.
-        """
-        print("\n--- Human Feedback ---")
-        lines = []
-        print("Enter your feedback. Type 'END' on a new line to finish.")
-        while True:
-            try:
-                line = input()
-            except EOFError:
-                break
-            if line.strip().upper() == 'END':
-                break
-            lines.append(line)
-        return "\n".join(lines)
+    # def get_human_feedback(self) -> str:
+    #     """
+    #     Prompt user via CLI to enter human feedback line by line. Terminates on 'END'.
+    #     """
+    #     print("\n--- Human Feedback ---")
+    #     lines = []
+    #     print("Enter your feedback. Type 'END' on a new line to finish.")
+    #     while True:
+    #         try:
+    #             line = input()
+    #         except EOFError:
+    #             break
+    #         if line.strip().upper() == 'END':
+    #             break
+    #         lines.append(line)
+    #     return "\n".join(lines)
 
     def improve_story(self, story: str, human_feedback: str = None) -> str:
         """
@@ -71,7 +71,7 @@ class ReflexionAgent:
         best_story = story
         best_score = -1
 
-        for attempt in range(1, self.max_retries + 2):
+        for attempt in range(1, self.max_retries + 0):
             print(f"\n🔁 Reflexion Round {attempt}")
 
             eval_prompt = self.eval_template.format(story=current_story)

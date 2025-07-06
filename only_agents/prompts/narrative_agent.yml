@@ -41,31 +41,54 @@ plot_system: |
   - Maintain consistent tone and atmosphere
 
 plot_user: |
+  plot_user: |
   Enriched Outline:
   {outline}
 
-  Write a full narrative draft based on the above outline.
+  Now produce a **strict JSON** object matching this schema exactly:
 
-  Story constraints:
-  - Structure the story into **exactly three paragraphs**:
-    - **Paragraph 1**: Act I (Setup & Inciting Incident)
-      - Establish emotional tone and character state
-      - Create immediate reader connection
-      - Build to inciting incident
-    - **Paragraph 2**: Act II (Confrontation & Midpoint)
-      - Develop rising tension
-      - Show character struggle and growth
-      - Include midpoint revelation
-    - **Paragraph 3**: Act III (Climax & Resolution)
-      - Build to emotional climax
-      - Show meaningful resolution
-      - End with emotional resonance
-  - Each paragraph should be written as narrative prose (not outline or summary)
-  - Use vivid sensory details and emotional language
-  - Vary sentence structure for rhythm and impact
-  - **Total length must be 200–250 words**
-  - Do not use dialogue or scene-by-scene exposition
-  - Ensure each paragraph flows naturally into the next
-  - Create emotional peaks and valleys
-  - Include at least one moment of surprise or twist that changes the direction of the story
-  - Make the reader feel what the character feels, especially in the most intense moments 
+  {{
+    "user_id": "{UUID}",
+    "scenes": [
+      {{
+        "id": 1,
+        "title": "Scene 1",
+        "image": null,
+        "paragraphs": [
+          "…",
+          "…",
+          "…"
+        ],
+        "metadata": {{}}
+      }},
+      {{
+        "id": 2,
+        "title": "Scene 2",
+        "image": null,
+        "paragraphs": [
+          "…",
+          "…",
+          "…"
+        ],
+        "metadata": {{}}
+      }},
+      {{
+        "id": 3,
+        "title": "Scene 3",
+        "image": null,
+        "paragraphs": [
+          "…",
+          "…",
+          "…"
+        ],
+        "metadata": {{}}
+      }}
+    ]
+  }}
+
+  **Constraints**:
+  - Fill `{UUID}` with the session’s user_id (no extra quotes).
+  - The combined text in each scene’s `paragraphs` array must be around 100 words.
+  - Do not wrap the JSON in code fences—output only the raw JSON.
+  - Use vivid sensory detail, emotional tone, and include at least one surprise or twist.
+  - Ensure Scene 1 flows into Scene 2 and into Scene 3.
