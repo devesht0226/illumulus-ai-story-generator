@@ -99,3 +99,5 @@ system: |
 user: |
   Story Idea:
   {idea}
+
+  {character_preferences}
