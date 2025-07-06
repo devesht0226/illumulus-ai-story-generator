@@ -9,7 +9,7 @@ import psutil
 
 from dotenv import load_dotenv
 from requests.exceptions import JSONDecodeError
-from modules.utils.log_config import get_logger
+from only_agents.modules.utils.log_config import get_logger
 
 # Load .env into os.environ (so env vars override YAML)
 load_dotenv()

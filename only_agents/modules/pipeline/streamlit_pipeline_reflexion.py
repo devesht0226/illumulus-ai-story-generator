@@ -161,22 +161,6 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
         logging.info(f"✅ Completed Step 3 in {timings['Reflexion']:.2f}s")
         logging.debug(f"Improved Story (first 200 chars): {result.improved_story[:200]!r}")
 
-        # # Step 4: Structure into scenes
-        # logging.info("💡 Structuring into scenes")
-        # raw = result.improved_story.strip()
-        # parts = re.split(r'\n*SCENE \d+:\n*', raw)
-        # parts = [p.strip() for p in parts if p.strip()]
-        # scenes = []
-        # for idx, block in enumerate(parts, start=1):
-        #     paras = [p.strip() for p in block.split('\n\n') if p.strip()]
-        #     scenes.append({
-        #         "id": idx,
-        #         "title": f"Scene {idx}",
-        #         "paragraphs": paras,
-        #         # you can add metadata here if you want
-        #     })
-        # logging.debug(f"Found {len(scenes)} scenes")
-
         try:
             # After reflexion pass, `result.improved_story` is now a JSON string
             logging.info("🔄 Parsing improved_story JSON")

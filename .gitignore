@@ -49,4 +49,5 @@ only_agents/modules/pipeline/run_pipeline_headless.py
 only_agents/modules/pipeline/streamlit_run.py
 openvoice/
 user_interface/
-story_image/
+story_image/only_agents/generated_stories/**/*.png
+only_agents/generated_stories/**/*.json
