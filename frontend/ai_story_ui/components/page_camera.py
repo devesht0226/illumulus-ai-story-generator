@@ -113,5 +113,5 @@ def render_page():
     st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
     if st.button("Next ➡️", key="camera_next", use_container_width=False):
         st.session_state.page_idx = 2  # Genre page
-        st.experimental_rerun()
+        # st.experimental_rerun() < depreceated asset>
     st.markdown('</div>', unsafe_allow_html=True)

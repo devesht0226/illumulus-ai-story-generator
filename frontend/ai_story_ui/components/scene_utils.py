@@ -4,18 +4,17 @@ import streamlit as st
 from pathlib import Path
 from only_agents.modules.utils.scene_loader import SceneManager
 
-# Resolve project root for app (demo2/)
-BASE_ROOT = Path(__file__).resolve().parents[3]
-# The root directory for the pipeline, where generated stories and images are stored.
-PIPELINE_ROOT = BASE_ROOT / 'only_agents'
+# The root directory of the Streamlit app, where the pipeline saves its output files.
+APP_ROOT = Path(__file__).resolve().parents[1]
 
-@st.cache_resource
+
 def get_scene_manager(uuid: str) -> SceneManager | None:
     """
     Loads the SceneManager for a given UUID, with error handling for missing
     or corrupt files. Returns None if loading fails.
     """
-    story_path = PIPELINE_ROOT / "final_story.json"
+    # The pipeline saves files to the app's execution directory.
+    story_path = APP_ROOT / f"final_story_{uuid}.json"
     if not story_path.exists():
         st.error(f"Story file not found: {story_path.name}")
         return None
@@ -44,7 +43,8 @@ def display_scene_content(scene_num: int):
     if image_rel.startswith("http"):
         image_path = image_rel
     else:
-        full_path = PIPELINE_ROOT / image_rel
+        # Image paths in the JSON are relative, so we resolve them from the app root.
+        full_path = APP_ROOT / image_rel
         if full_path.exists():
             image_path = str(full_path)
         else:
@@ -56,7 +56,7 @@ def display_scene_content(scene_num: int):
 
     with col1:
         if image_path:
-            st.image(image_path)
+            st.image(image_path, use_column_width=True)
         else:
             # Placeholder for missing image
             st.markdown(
