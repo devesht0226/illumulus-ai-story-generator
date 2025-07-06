@@ -37,13 +37,23 @@ reflexion_agent = ReflexionAgent(client)
 os.chdir(original_cwd)
 
 # Main pipeline function for Streamlit
-async def run_stepwise_story_pipeline(idea, genre, tone, audience, uploaded_background, uploaded_personas,
+async def run_stepwise_story_pipeline(idea, genre, tone, audience, character_name, age, emotion, uploaded_background, uploaded_personas,
                                        human_feedback_text, max_tokens, temperature, top_p, freq_penalty, pres_penalty):
+    # Build character preferences list
+    character_prefs = []
+    if character_name:
+        character_prefs.append(f"Name: {character_name}")
+    if age:
+        character_prefs.append(f"Age: {age}")
+    if emotion:
+        character_prefs.append(f"Emotion: {emotion}")
+
     context_prefix = (
         f"Genre: {genre}\nTone: {tone}\nAudience: {audience}\nIdea: {idea}\n\n"
         f"Generation Settings:\n"
         f"max_tokens={max_tokens}, temperature={temperature}, top_p={top_p}, "
-        f"frequency_penalty={freq_penalty}, presence_penalty={pres_penalty}"
+        f"frequency_penalty={freq_penalty}, presence_penalty={pres_penalty}\n\n"
+        f"Character Preferences:\n{chr(10).join(character_prefs)}"
     )
     timings = {}
     errors = []
@@ -51,7 +61,7 @@ async def run_stepwise_story_pipeline(idea, genre, tone, audience, uploaded_back
     try:
         t0 = time.time()
         background_task = asyncio.create_task(asyncio.to_thread(background_agent.generate_background, context_prefix))
-        personas_task = asyncio.create_task(asyncio.to_thread(persona_agent.generate_personas, context_prefix))
+        personas_task = asyncio.create_task(asyncio.to_thread(persona_agent.generate_personas, idea, character_prefs))
         outline = await asyncio.to_thread(outline_agent.generate_outline, context_prefix)
         timings["Outline"] = time.time() - t0
 

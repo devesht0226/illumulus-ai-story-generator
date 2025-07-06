@@ -15,9 +15,9 @@ def get_scene_manager(uuid: str) -> SceneManager | None:
     Loads the SceneManager for a given UUID, with error handling for missing
     or corrupt files. Returns None if loading fails.
     """
-    story_path = PIPELINE_ROOT / f"final_story_{uuid}.json"
+    story_path = PIPELINE_ROOT / "final_story.json"
     if not story_path.exists():
-        st.error(f"Story file not found for this session: {story_path.name}")
+        st.error(f"Story file not found: {story_path.name}")
         return None
     try:
         return SceneManager(str(story_path))
