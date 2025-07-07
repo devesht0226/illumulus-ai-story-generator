@@ -42,7 +42,6 @@ def render_page():
         name = st.session_state.get('char_name', '')
         
         st.markdown("<div style='font-size: 3rem; text-align: center;'>✅</div>", unsafe_allow_html=True)
-        st.image("https://cdn-icons-png.flaticon.com/512/190/190411.png", width=64)
         st.markdown("<div class='illumulus-field-heading'>Confirm Your Details</div>", unsafe_allow_html=True)
         
         # Editable fields in a grid layout

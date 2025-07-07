@@ -25,7 +25,6 @@ def save_story_inputs(idea=None, genre=None):
 def render_page():
     def content():
         st.markdown("<div style='font-size: 3rem; text-align: center;'>📚</div>", unsafe_allow_html=True)
-        st.image("https://cdn-icons-png.flaticon.com/512/29/29302.png", width=64)
         st.markdown("<div class='illumulus-field-heading'>Choose Your Genre</div>", unsafe_allow_html=True)
         genres = ["Fantasy", "Sci-Fi", "Mystery", "Drama", "Adventure", "Comedy"]
         if "genre_select" not in st.session_state:
