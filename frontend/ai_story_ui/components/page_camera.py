@@ -3,9 +3,10 @@ from PIL import Image
 import requests
 import io
 import json
-import tempfile
 import os
 
+# 📁 Use shared temp file inside ai_story_ui folder
+TEMP_FILE_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'temp_story_inputs.json'))
 
 def render_page():
     st.title("📸 Capture Your Character")
@@ -68,23 +69,34 @@ def render_page():
                     st.session_state["char_num_persons"] = result["num_people"]
                     st.session_state["char_all_faces"] = result["results"]
 
-                    # Save to temp file
-                    temp_path = os.path.join(tempfile.gettempdir(), "deepface_analysis_results.json")
-                    with open(temp_path, "w", encoding="utf-8") as f:
-                        json.dump({
-                            "char_name": st.session_state.get("char_name", ""),
-                            "num_people": result["num_people"],
-                            "faces": result["results"]
-                        }, f, indent=2)
+                    # 📝 Load existing data and update instead of overwriting
+                    existing_data = {}
+                    if os.path.exists(TEMP_FILE_PATH):
+                        try:
+                            with open(TEMP_FILE_PATH, "r", encoding="utf-8") as f:
+                                existing_data = json.load(f)
+                        except Exception:
+                            existing_data = {}
+
+                    # ✅ Merge new character info
+                    existing_data.update({
+                        "char_name": st.session_state.get("char_name", ""),
+                        "num_people": result["num_people"],
+                        "faces": result["results"]
+                    })
+
+                    # 💾 Save updated temp file
+                    with open(TEMP_FILE_PATH, "w", encoding="utf-8") as f:
+                        json.dump(existing_data, f, indent=2)
 
                     st.success("📝 Analysis saved to temporary file.")
 
-                    # 🧍 Show name once, not per character
+                    # 🧍 Show name once
                     if st.session_state["char_name"]:
                         st.markdown(f"**🧍 Name(s):** {st.session_state['char_name']}")
                         st.markdown("---")
 
-                    #  Show all detected faces
+                    # 👥 Show all detected faces
                     for idx, face in enumerate(result["results"]):
                         st.subheader(f" Person {idx + 1}")
                         st.write(f"**Age Range:** {face['age_range']}")
@@ -92,7 +104,7 @@ def render_page():
                         st.write(f"**Confidence:** {face.get('confidence', 'N/A')}")
                         st.markdown("---")
 
-                    # Store first face separately
+                    # 📌 Store first face separately
                     first_face = result["results"][0]
                     st.session_state["char_age"] = first_face["age_range"]
                     st.session_state["char_expression"] = first_face["emotion"].capitalize()
@@ -113,5 +125,4 @@ def render_page():
     st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
     if st.button("Next ➡️", key="camera_next", use_container_width=False):
         st.session_state.page_idx = 2  # Genre page
-        # st.experimental_rerun() < depreceated asset>
     st.markdown('</div>', unsafe_allow_html=True)
