@@ -32,17 +32,12 @@ def render_page():
         cols = st.columns(3)
         for i, genre in enumerate(genres):
             with cols[i % 3]:
-                card_style = f"""
-                    border-radius: 12px; border: 2px solid {'#22bb33' if st.session_state.genre_select == genre else '#eee'};
-                    background: {'#eaffea' if st.session_state.genre_select == genre else '#fafafa'};
-                    color: #222; padding: 1.2rem 0.5rem; margin-bottom: 1rem;
-                    text-align: center; font-weight: bold; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-                """
-                if st.button(genre, key=f"genre_card_{genre}", help=f"Select {genre}", use_container_width=True):
-                    st.session_state.genre_select = genre
-                st.markdown(f'<div style="{card_style}">{genre}</div>', unsafe_allow_html=True)
+                if st.session_state.genre_select == genre:
+                    st.button(genre, key=f"genre_btn_{genre}", disabled=True, use_container_width=True)
+                else:
+                    if st.button(genre, key=f"genre_btn_{genre}", use_container_width=True):
+                        st.session_state.genre_select = genre
         st.markdown("<br>", unsafe_allow_html=True)
-        
         # Centered Next button
         st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
         if st.button("Next ➡️", key="genre_next", use_container_width=False):
