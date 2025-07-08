@@ -89,12 +89,19 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
     Runs the end-to-end story generation pipeline asynchronously.
     Args:
         ctx: A StoryContext object containing all necessary inputs.
-        progress_callback: Optional function to call with progress messages.
+        progress_callback: Optional function to call with progress messages and intermediate results.
     Returns:
         A StoryResult object containing the generated artifacts and metadata.
     """
-    if progress_callback:
-        progress_callback("▶️ Starting story pipeline...")
+    def call_progress(msg, **kwargs):
+        if progress_callback:
+            try:
+                progress_callback(msg, **kwargs)
+            except TypeError:
+                # fallback for old callback signature
+                progress_callback(msg)
+
+    call_progress("▶️ Starting story pipeline...")
     logging.info(f"▶️ Starting story pipeline for UUID={ctx.uuid}")
     logging.debug(f"Context: {asdict(ctx)}")
     
@@ -111,8 +118,7 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
     try:
         # Step 1: Generate Outline, Background, and Personas concurrently
         t0 = time.time()
-        if progress_callback:
-            progress_callback("🔄 Generating Outline, Background & Personas...")
+        call_progress("🔄 Generating Outline, Background & Personas...")
         logging.info("🔄 Launching Outline, Background & Personas generation tasks")
         outline_task = asyncio.to_thread(outline_agent.generate_outline, context_prefix)
         if ctx.uploaded_background:
@@ -131,8 +137,10 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
             outline_task, background_task, personas_task
         )
         timings["Outline/Background/Personas"] = time.time() - t0
-        if progress_callback:
-            progress_callback(f"✅ Outline, Background & Personas generated in {timings['Outline/Background/Personas']:.2f}s")
+        call_progress(
+            f"✅ Outline, Background & Personas generated in {timings['Outline/Background/Personas']:.2f}s",
+            outline=result.outline, background=result.background, personas=result.personas
+        )
         logging.info(f"✅ Completed Step 1 in {timings['Outline/Background/Personas']:.2f}s")
         logging.debug(f"Outline (first 200 chars): {result.outline[:200]!r}")
         logging.debug(f"Background (first 200 chars): {result.background[:200]!r}")
@@ -141,8 +149,7 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
         print(f'I am here {ctx.uuid}')
         # Step 2: Generate the initial draft
         t1 = time.time()
-        if progress_callback:
-            progress_callback("📝 Generating initial draft...")
+        call_progress("📝 Generating initial draft...")
         logging.info("📝 Generating initial draft")
         result.draft = await asyncio.to_thread(
             narrative_agent.generate,
@@ -152,15 +159,16 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
             ctx.uuid
         )
         timings["Drafting"] = time.time() - t1
-        if progress_callback:
-            progress_callback(f"✅ Draft generated in {timings['Drafting']:.2f}s")
+        call_progress(
+            f"✅ Draft generated in {timings['Drafting']:.2f}s",
+            draft=result.draft
+        )
         logging.info(f"✅ Completed Step 2 in {timings['Drafting']:.2f}s")
         logging.debug(f"Draft (first 200 chars): {result.draft[:200]!r}")
 
         # Step 3: Improve the story with reflexion
         t2 = time.time()
-        if progress_callback:
-            progress_callback("🛠️  Improving story via ReflexionAgent...")
+        call_progress("🛠️  Improving story via ReflexionAgent...")
         logging.info("🛠️  Improving story via ReflexionAgent")
         result.improved_story = await asyncio.to_thread(
             reflexion_agent.improve_story,
@@ -169,15 +177,16 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
             # human_feedback=ctx.human_feedback_text,
         )
         timings["Reflexion"] = time.time() - t2
-        if progress_callback:
-            progress_callback(f"✅ Story improved via ReflexionAgent in {timings['Reflexion']:.2f}s")
+        call_progress(
+            f"✅ Story improved via ReflexionAgent in {timings['Reflexion']:.2f}s",
+            improved_story=result.improved_story
+        )
         logging.info(f"✅ Completed Step 3 in {timings['Reflexion']:.2f}s")
         logging.debug(f"Improved Story (first 200 chars): {result.improved_story[:200]!r}")
 
         try:
             # After reflexion pass, `result.improved_story` is now a JSON string
-            if progress_callback:
-                progress_callback("🔄 Parsing improved story JSON and generating images...")
+            call_progress("🔄 Parsing improved story JSON and generating images...")
             logging.info("🔄 Parsing improved_story JSON")
             data = robust_json_loads(result.improved_story)
             scenes = data.get("scenes", [])
@@ -200,8 +209,7 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
                     scene["image"] = str(img_path.relative_to(PROJECT_ROOT))
 
             # Step 6: Write final JSON
-            if progress_callback:
-                progress_callback("💾 Writing final story JSON...")
+            call_progress("💾 Writing final story JSON...")
             logging.info("💾 Writing final JSON payload")
             payload = {"user_id": ctx.uuid, "scenes": scenes}
             output_path = output_dir / "story.json"
@@ -212,8 +220,7 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
                 json.dump(payload, f, indent=2)
             result.final_story_path = str(output_path)
 
-            if progress_callback:
-                progress_callback("✅ Pipeline complete!")
+            call_progress("✅ Pipeline complete!")
             logging.info("✅ Pipeline complete")
         except Exception as e:
             error_message = f"Pipeline error: Failed to parse the story JSON from the LLM response. Error: {e}"

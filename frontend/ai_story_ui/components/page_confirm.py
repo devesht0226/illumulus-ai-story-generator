@@ -108,10 +108,94 @@ def render_page():
         st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
 
         progress_placeholder = st.empty()
+        background_placeholder = st.empty()
+        personas_placeholder = st.empty()
+        draft_placeholder = st.empty()
+        reflexion_placeholder = st.empty()
 
-        if st.button("Generate Story", key="generate_story", use_container_width=False):
-            def stream_progress(msg):
+        if 'story_generation_clicked' not in st.session_state:
+            st.session_state['story_generation_clicked'] = False
+
+        if not st.session_state['story_generation_clicked']:
+            if st.button("Generate Story", key="generate_story", use_container_width=False):
+                st.session_state['story_generation_clicked'] = True
+                st.rerun()
+
+        if st.session_state['story_generation_clicked']:
+            def stream_progress(msg, background=None, personas=None, outline=None, draft=None, improved_story=None):
                 progress_placeholder.info(msg)
+                if background:
+                    background_placeholder.markdown(f"**Background:**\n{background}")
+                if personas:
+                    import json
+                    shown_personas = None
+                    personas_str = ''
+                    try:
+                        personas_data = json.loads(personas)
+                        if isinstance(personas_data, list) and personas_data:
+                            # Try to show only name and one trait if dict
+                            def persona_overview(p):
+                                if isinstance(p, dict):
+                                    name = p.get('name', 'Unknown')
+                                    trait = p.get('trait') or p.get('description') or next((v for k,v in p.items() if k != 'name'), '')
+                                    return f"- {name}: {trait}"
+                                return str(p)
+                            personas_str = '\n'.join([persona_overview(personas_data[0])])
+                            # If overview is empty or generic, show full details for first persona
+                            if not personas_str.strip() or 'character profile' in personas_str.lower():
+                                # Show up to 10 lines or 1000 chars of first persona
+                                if isinstance(personas_data[0], dict):
+                                    full_details = json.dumps(personas_data[0], indent=2)
+                                else:
+                                    full_details = str(personas_data[0])
+                                lines = full_details.split('\n')[:10]
+                                personas_str = '\n'.join(lines)[:1000]
+                        else:
+                            personas_str = str(personas_data)
+                    except Exception:
+                        # fallback: show first 10 lines or 1000 chars
+                        lines = personas.split('\n')
+                        personas_str = '\n'.join(lines[:10])[:1000]
+                    personas_placeholder.markdown(f"**Persona:**\n{personas_str}")
+                # Outline is not shown at all
+                if draft:
+                    import re
+                    import json
+                    draft_summary = ''
+                    try:
+                        data = json.loads(draft)
+                        if isinstance(data, dict) and 'scenes' in data and isinstance(data['scenes'], list) and data['scenes']:
+                            first_scene = data['scenes'][0]
+                            paragraphs = first_scene.get('paragraphs', [])
+                            if paragraphs:
+                                draft_summary = '\n\n'.join(paragraphs[:2])
+                                if len(draft_summary) > 600:
+                                    draft_summary = draft_summary[:600] + '...'
+                    except Exception:
+                        pass
+                    if not draft_summary:
+                        sentences = re.split(r'(?<=[.!?]) +', draft)
+                        draft_summary = ' '.join(sentences[:3])
+                        if len(draft_summary) > 300:
+                            draft_summary = draft_summary[:300] + '...'
+                    draft_placeholder.markdown(f"**Draft Summary:**\n{draft_summary}")
+                if improved_story:
+                    import json
+                    story_overview = None
+                    try:
+                        data = json.loads(improved_story)
+                        if isinstance(data, dict) and 'scenes' in data and isinstance(data['scenes'], list) and data['scenes']:
+                            first_scene = data['scenes'][0]
+                            title = first_scene.get('title')
+                            summary = first_scene.get('summary') or (first_scene.get('paragraphs', [''])[0])
+                            story_overview = f"Scene 1: {title or ''}\n{summary or ''}"
+                        else:
+                            story_overview = str(data)
+                    except Exception:
+                        import re
+                        sentences = re.split(r'(?<=[.!?]) +', improved_story)
+                        story_overview = ' '.join(sentences[:2])
+                    reflexion_placeholder.markdown(f"**Revised Story Overview:**\n{story_overview}")
 
             with st.spinner("Crafting your unique story... This may take a moment."):
 
