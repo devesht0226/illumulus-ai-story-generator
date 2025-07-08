@@ -84,16 +84,17 @@ except Exception as e:
 
 # --- Core Pipeline Logic ---
 
-async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
+async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None) -> StoryResult:
     """
     Runs the end-to-end story generation pipeline asynchronously.
-    
     Args:
         ctx: A StoryContext object containing all necessary inputs.
-        
+        progress_callback: Optional function to call with progress messages.
     Returns:
         A StoryResult object containing the generated artifacts and metadata.
     """
+    if progress_callback:
+        progress_callback("▶️ Starting story pipeline...")
     logging.info(f"▶️ Starting story pipeline for UUID={ctx.uuid}")
     logging.debug(f"Context: {asdict(ctx)}")
     
@@ -110,6 +111,8 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
     try:
         # Step 1: Generate Outline, Background, and Personas concurrently
         t0 = time.time()
+        if progress_callback:
+            progress_callback("🔄 Generating Outline, Background & Personas...")
         logging.info("🔄 Launching Outline, Background & Personas generation tasks")
         outline_task = asyncio.to_thread(outline_agent.generate_outline, context_prefix)
         if ctx.uploaded_background:
@@ -128,6 +131,8 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
             outline_task, background_task, personas_task
         )
         timings["Outline/Background/Personas"] = time.time() - t0
+        if progress_callback:
+            progress_callback(f"✅ Outline, Background & Personas generated in {timings['Outline/Background/Personas']:.2f}s")
         logging.info(f"✅ Completed Step 1 in {timings['Outline/Background/Personas']:.2f}s")
         logging.debug(f"Outline (first 200 chars): {result.outline[:200]!r}")
         logging.debug(f"Background (first 200 chars): {result.background[:200]!r}")
@@ -136,6 +141,8 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
         print(f'I am here {ctx.uuid}')
         # Step 2: Generate the initial draft
         t1 = time.time()
+        if progress_callback:
+            progress_callback("📝 Generating initial draft...")
         logging.info("📝 Generating initial draft")
         result.draft = await asyncio.to_thread(
             narrative_agent.generate,
@@ -145,11 +152,15 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
             ctx.uuid
         )
         timings["Drafting"] = time.time() - t1
+        if progress_callback:
+            progress_callback(f"✅ Draft generated in {timings['Drafting']:.2f}s")
         logging.info(f"✅ Completed Step 2 in {timings['Drafting']:.2f}s")
         logging.debug(f"Draft (first 200 chars): {result.draft[:200]!r}")
 
         # Step 3: Improve the story with reflexion
         t2 = time.time()
+        if progress_callback:
+            progress_callback("🛠️  Improving story via ReflexionAgent...")
         logging.info("🛠️  Improving story via ReflexionAgent")
         result.improved_story = await asyncio.to_thread(
             reflexion_agent.improve_story,
@@ -158,11 +169,15 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
             # human_feedback=ctx.human_feedback_text,
         )
         timings["Reflexion"] = time.time() - t2
+        if progress_callback:
+            progress_callback(f"✅ Story improved via ReflexionAgent in {timings['Reflexion']:.2f}s")
         logging.info(f"✅ Completed Step 3 in {timings['Reflexion']:.2f}s")
         logging.debug(f"Improved Story (first 200 chars): {result.improved_story[:200]!r}")
 
         try:
             # After reflexion pass, `result.improved_story` is now a JSON string
+            if progress_callback:
+                progress_callback("🔄 Parsing improved story JSON and generating images...")
             logging.info("🔄 Parsing improved_story JSON")
             data = robust_json_loads(result.improved_story)
             scenes = data.get("scenes", [])
@@ -185,9 +200,10 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
                     scene["image"] = str(img_path.relative_to(PROJECT_ROOT))
 
             # Step 6: Write final JSON
+            if progress_callback:
+                progress_callback("💾 Writing final story JSON...")
             logging.info("💾 Writing final JSON payload")
             payload = {"user_id": ctx.uuid, "scenes": scenes}
-            # output_path = Path(PROJECT_ROOT) / "only_agents" / f"final_story_{ctx.uuid}.json"
             output_path = output_dir / "story.json"
 
             print(f'output json : {output_path}')
@@ -196,6 +212,8 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
                 json.dump(payload, f, indent=2)
             result.final_story_path = str(output_path)
 
+            if progress_callback:
+                progress_callback("✅ Pipeline complete!")
             logging.info("✅ Pipeline complete")
         except Exception as e:
             error_message = f"Pipeline error: Failed to parse the story JSON from the LLM response. Error: {e}"
@@ -205,7 +223,6 @@ async def run_stepwise_story_pipeline(ctx: StoryContext) -> StoryResult:
     except Exception as e:
         logging.error(f"🔥 Unexpected error in pipeline for {ctx.uuid}: {e}", exc_info=True)
         result.error = str(e)
-
 
     return result
 

@@ -5,7 +5,7 @@ import os
 import json
 import tempfile
 from frontend.ai_story_ui.config import STORY_GENERATION_DEFAULTS
-from only_agents.modules.pipeline.streamlit_pipeline_reflexion import run_stepwise_story_pipeline
+from only_agents.modules.pipeline.streamlit_pipeline_reflexion import run_stepwise_story_pipeline, StoryContext
 
 # ✅ Correct path to shared temp file
 TEMP_FILE_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'temp_story_inputs.json'))
@@ -107,7 +107,12 @@ def render_page():
 
         st.markdown('<div style="display: flex; justify-content: center; align-items: center; margin-top: 2rem;">', unsafe_allow_html=True)
 
+        progress_placeholder = st.empty()
+
         if st.button("Generate Story", key="generate_story", use_container_width=False):
+            def stream_progress(msg):
+                progress_placeholder.info(msg)
+
             with st.spinner("Crafting your unique story... This may take a moment."):
 
                 if not edited_idea:
@@ -139,7 +144,7 @@ def render_page():
                 with open(TEMP_FILE_PATH, "w", encoding="utf-8") as f:
                     json.dump(temp_inputs, f, indent=2)
 
-                # 🚀 Use first character’s values for pipeline input
+                # 🚀 Use first character's values for pipeline input
                 first_age = st.session_state.get("edited_age_0", "11-15")
                 first_emotion = st.session_state.get("edited_emotion_0", "Happy")
 
@@ -151,14 +156,12 @@ def render_page():
                 st.session_state['pending_name'] = edited_name
 
                 try:
-                    result = asyncio.run(run_stepwise_story_pipeline(
+                    ctx = StoryContext(
+                        uuid=session_uuid,
                         idea=edited_idea,
                         genre=edited_genre,
                         tone=first_emotion,
                         audience=first_age,
-                        character_name=edited_name,
-                        age=first_age,
-                        emotion=first_emotion,
                         uploaded_background=None,
                         uploaded_personas=None,
                         human_feedback_text="",
@@ -167,6 +170,10 @@ def render_page():
                         top_p=STORY_GENERATION_DEFAULTS.get('top_p', 0.9),
                         freq_penalty=STORY_GENERATION_DEFAULTS.get('freq_penalty', 0.0),
                         pres_penalty=STORY_GENERATION_DEFAULTS.get('pres_penalty', 0.0)
+                    )
+                    result = asyncio.run(run_stepwise_story_pipeline(
+                        ctx,
+                        progress_callback=stream_progress
                     ))
                     st.session_state['story_generation_started'] = True
                     st.session_state.page_idx = 4
