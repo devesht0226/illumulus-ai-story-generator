@@ -27,6 +27,7 @@ revision: |
 
   {{
     "user_id": "{UUID}",
+    "story_title": "A creative, engaging title for the whole story",
     "scenes": [
       {{ "id": 1, "title": "Scene 1", "image": null, "paragraphs": ["…","…","…"], "metadata": {{}} }},
       {{ "id": 2, "title": "Scene 2", "image": null, "paragraphs": ["…","…","…"], "metadata": {{}} }},
@@ -36,6 +37,7 @@ revision: |
 
   Instructions:
   - Fill `{UUID}` with the original user_id.
+  - The `story_title` must be a creative, engaging title for the whole story. If present, keep or improve it.
   - Keep each scene to ~100 words total.
   - Only output the raw JSON—no markdown or commentary.
 

@@ -185,10 +185,9 @@ def render_page():
                     try:
                         data = json.loads(improved_story)
                         if isinstance(data, dict) and 'scenes' in data and isinstance(data['scenes'], list) and data['scenes']:
-                            first_scene = data['scenes'][0]
-                            title = first_scene.get('title')
-                            summary = first_scene.get('summary') or (first_scene.get('paragraphs', [''])[0])
-                            story_overview = f"Scene 1: {title or ''}\n{summary or ''}"
+                            main_title = data.get('story_title', '')
+                            titles = [scene.get('title', '') for scene in data['scenes'] if 'title' in scene]
+                            story_overview = (main_title + '\n' if main_title else '') + '\n'.join([t for t in titles if t])
                         else:
                             story_overview = str(data)
                     except Exception:

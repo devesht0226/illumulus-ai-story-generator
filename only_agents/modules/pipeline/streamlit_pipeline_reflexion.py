@@ -212,6 +212,8 @@ async def run_stepwise_story_pipeline(ctx: StoryContext, progress_callback=None)
             call_progress("💾 Writing final story JSON...")
             logging.info("💾 Writing final JSON payload")
             payload = {"user_id": ctx.uuid, "scenes": scenes}
+            if "story_title" in data and data["story_title"]:
+                payload["story_title"] = data["story_title"]
             output_path = output_dir / "story.json"
 
             print(f'output json : {output_path}')

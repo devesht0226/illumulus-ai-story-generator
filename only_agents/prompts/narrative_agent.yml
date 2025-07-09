@@ -41,7 +41,6 @@ plot_system: |
   - Maintain consistent tone and atmosphere
 
 plot_user: |
-  plot_user: |
   Enriched Outline:
   {outline}
 
@@ -49,6 +48,7 @@ plot_user: |
 
   {{
     "user_id": "{UUID}",
+    "story_title": "A creative, engaging title for the whole story",
     "scenes": [
       {{
         "id": 1,
@@ -88,6 +88,7 @@ plot_user: |
 
   **Constraints**:
   - Fill `{UUID}` with the session’s user_id (no extra quotes).
+  - The `story_title` must be a creative, engaging title for the whole story.
   - The combined text in each scene’s `paragraphs` array must be around 100 words.
   - Do not wrap the JSON in code fences—output only the raw JSON.
   - Use vivid sensory detail, emotional tone, and include at least one surprise or twist.

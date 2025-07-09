@@ -25,6 +25,7 @@ system: |
   ## Step-by-Step Instructions
   1. Identify the central theme and emotional core of the story idea.
   2. Create at least two characters with depth:
+     - For the main character, you MUST use the provided name, age, and emotion from the character preferences below. The main character's age must match the specified range (e.g., 21-35), and their emotional profile must reflect the specified emotion.
      - Assign names, age ranges, and roles in the story
      - Define their **external goal** (what they want)
      - Define their **internal need** (what they truly need)
@@ -56,6 +57,8 @@ system: |
      - Create emotional consequences
 
   ## Constraints
+  - The main character MUST have the provided name, age, and emotion as specified in the character preferences below.
+  - The main character's age must match the specified range (e.g., 21-35), and their emotional profile must reflect the specified emotion.
   - Avoid shallow archetypes or stereotypes
   - Ensure each character has both strengths and weaknesses
   - Create characters with distinct voices and perspectives

@@ -9,6 +9,8 @@ import uuid
 import csv
 import json
 import tempfile
+import sys
+import subprocess
 
 # Paths to logos
 WEBIS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../webis_logo.png'))
@@ -107,6 +109,7 @@ def generate_storybook_pdf(title, author, scenes, cover_img, webis_logo, bauhaus
             os.remove(cropped_img)
     pdf.set_xy(border_x, border_y + 85)
     pdf.set_font('Times', 'B', 16)
+    # Always use the main story title for the cover page
     pdf.cell(border_w, 12, clean_text_for_pdf(title), ln=2, align='C')
     pdf.set_font('Times', 'I', 12)
     pdf.cell(border_w, 8, clean_text_for_pdf(f'A story by {author}'), ln=2, align='C')
@@ -146,8 +149,8 @@ def generate_storybook_pdf(title, author, scenes, cover_img, webis_logo, bauhaus
         pdf.set_right_margin(margin)
         pdf.set_font('Times', 'B', 15)
         pdf.set_xy(0, 18)
-        # Use the user-provided story title (title argument)
-        pdf.cell(0, 10, clean_text_for_pdf(title), ln=1, align='C')
+        # Show just 'Scene1', 'Scene2', etc. at the top of each page
+        pdf.cell(0, 10, f"Scene{i+1}", ln=1, align='C')
         pdf.set_font('Times', '', font_size)
         line_height = 8
         page_w = 210
@@ -222,7 +225,10 @@ def parse_generated_story_json(uuid):
                 data = json.load(f)
             
             scenes = data.get('scenes', [])
-            if scenes and 'title' in scenes[0]:
+            # Prefer main story title if present
+            if 'story_title' in data and data['story_title']:
+                title = data['story_title']
+            elif scenes and 'title' in scenes[0]:
                 title = scenes[0]['title']
             
             # Debug: Print scene information
@@ -335,28 +341,50 @@ def render_page():
                 Surprise: {surprise_rating}{'☆'*(3-surprise_num)}<br>
                 """, unsafe_allow_html=True)
                 
-                # Save feedback to CSV
+                # Get main story title from generated story JSON
+                session_uuid = st.session_state.get('myuuid')
+                title, scenes = parse_generated_story_json(session_uuid)
+                # Save feedback to CSV with correct story title
                 save_feedback(
                     empathy_num,
                     engagement_num,
                     surprise_num,
                     feedback_text,
-                    st.session_state.get('story_idea', 'Your Story')
+                    title
                 )
                 
                 # Generate and print PDF
-                session_uuid = st.session_state.get('myuuid')
-                title, scenes = parse_generated_story_json(session_uuid)
                 cover_img = scenes[0]['image'] if scenes and scenes[0]['image'] and os.path.exists(scenes[0]['image']) else None
-                user_title = st.session_state.get('story_idea', title)
+                user_title = title  # This should be the main story title
+                print("Main story title for cover page:", user_title)  # Debug print
                 author = 'Illumulus'
                 pdf = generate_storybook_pdf(user_title, author, scenes, cover_img, WEBIS_LOGO, BAUHAUS_LOGO)
                 # Always overwrite the same file in the components folder
                 pdf_path = os.path.join(os.path.dirname(__file__), "storybook.pdf")
                 try:
                     pdf.output(pdf_path)
-                    os.startfile(pdf_path, 'print')
-                    st.success("PDF sent to printer successfully!")
+                    printed = False
+                    if sys.platform == "win32":
+                        try:
+                            os.startfile(pdf_path, 'print')
+                            st.success("PDF sent to printer successfully!")
+                            printed = True
+                        except Exception as e:
+                            st.error(f"Printing failed: {e}")
+                    elif sys.platform.startswith("linux"):
+                        try:
+                            result = subprocess.run(['lp', pdf_path], capture_output=True, text=True)
+                            if result.returncode == 0:
+                                st.success("PDF sent to printer successfully!")
+                                printed = True
+                            else:
+                                st.warning("Could not print automatically. Please open and print the PDF manually.")
+                        except Exception as e:
+                            st.warning(f"Automatic printing failed: {e}. Please open and print the PDF manually.")
+                    else:
+                        st.warning("Automatic printing is only supported on Windows and Linux. Please open and print the PDF manually.")
+                    if not printed:
+                        st.markdown(f"[Download your storybook PDF]({pdf_path}) and print it manually.")
                 except PermissionError:
                     st.error("Permission denied: Please close 'storybook.pdf' in any viewer or printer before generating a new story.")
                     return
