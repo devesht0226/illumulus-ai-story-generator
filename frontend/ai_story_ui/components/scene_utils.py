@@ -36,12 +36,12 @@ def get_scene_manager(uuid: str) -> SceneManager | None:
 
 def display_scene_content(scene_num: int):
     """Displays the image and text for a given scene in a two-column layout."""
-    uuid = st.session_state.get("myuuid")
-    if not uuid:
+    session_uuid = st.session_state.get("myuuid")
+    if not session_uuid:
         st.error("No story session found. Please generate a story first.")
         return
 
-    mgr = get_scene_manager(uuid)
+    mgr = get_scene_manager(session_uuid)
     if not mgr or not (scene := mgr.get_scene(scene_num)):
         st.error(f"Scene {scene_num} not found.")
         return

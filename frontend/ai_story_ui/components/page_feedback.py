@@ -7,14 +7,19 @@ import re
 import time
 import uuid
 import csv
+import json
+import tempfile
 
 # Paths to logos
-WEBIS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../webis logo.png'))
-BAUHAUS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../Bauhaus-Universität Weimar logo.png'))
+WEBIS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../webis_logo.png'))
+BAUHAUS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../Bauhaus-Universität_Weimar_logo.png'))
 # Path to story markdown
-STORY_MD = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../only_agents/final_story_with_images.md'))
+# STORY_MD = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../only_agents/final_story_with_images.md'))
 # Base path for story images
 STORY_IMG_BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../only_agents/'))
+GENERATED_STORIES_BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../only_agents/generated_stories/'))
+
+# No session state modifications needed
 
 
 def parse_story_md(md_path):
@@ -41,26 +46,38 @@ def parse_story_md(md_path):
 
 
 def clean_text_for_pdf(text):
-    # Replace en dash, em dash, smart quotes, and other common unicode with ASCII
+    # Replace common Unicode punctuation with ASCII equivalents
     replacements = {
         '\u2013': '-',  # en dash
         '\u2014': '-',  # em dash
+        '\u2015': '-',  # horizontal bar
         '\u2018': "'",  # left single quote
         '\u2019': "'",  # right single quote
         '\u201c': '"',  # left double quote
         '\u201d': '"',  # right double quote
         '\u2026': '...',  # ellipsis
+        '\u2012': '-',  # figure dash
+        '\u2010': '-',  # hyphen
+        '\u2011': '-',  # non-breaking hyphen
+        '\u00a0': ' ',  # non-breaking space
+        '\u200b': '',   # zero-width space
+        '\u2022': '*',  # bullet
+        '\u2122': '(TM)', # trademark
+        '\u00ae': '(R)',  # registered
+        '\u00a9': '(C)',  # copyright
     }
     for uni, ascii_char in replacements.items():
         text = text.replace(uni, ascii_char)
-    # Remove any other non-latin-1 characters
+    # Replace any remaining non-latin-1 characters with '?'
     return text.encode('latin-1', 'replace').decode('latin-1')
 
 
 def crop_to_aspect(img_path, target_size):
     try:
         img = Image.open(img_path)
-        img = ImageOps.fit(img, target_size, Image.ANTIALIAS)
+        # Use Resampling.LANCZOS instead of deprecated Image.ANTIALIAS
+        from PIL import Image
+        img = ImageOps.fit(img, target_size, Image.Resampling.LANCZOS)
         temp_path = img_path + "_cropped_temp.jpg"
         img.save(temp_path)
         return temp_path
@@ -68,10 +85,10 @@ def crop_to_aspect(img_path, target_size):
         return img_path
 
 
-def generate_storybook_pdf(title, author, paragraphs, images, cover_img, webis_logo, bauhaus_logo):
+def generate_storybook_pdf(title, author, scenes, cover_img, webis_logo, bauhaus_logo):
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=18)
-    # Cover page
+    # Cover page (unchanged)
     pdf.add_page()
     border_x = 25
     border_y = 25
@@ -80,7 +97,6 @@ def generate_storybook_pdf(title, author, paragraphs, images, cover_img, webis_l
     pdf.set_draw_color(0, 0, 0)
     pdf.set_line_width(0.5)
     pdf.rect(border_x, border_y, border_w, border_h)
-    # Image inside border (cropped)
     if cover_img and os.path.exists(cover_img):
         img_w, img_h = 110, 70
         img_x = border_x + (border_w - img_w) / 2
@@ -89,13 +105,11 @@ def generate_storybook_pdf(title, author, paragraphs, images, cover_img, webis_l
         pdf.image(cropped_img, x=img_x, y=img_y, w=img_w, h=img_h)
         if cropped_img != cover_img and os.path.exists(cropped_img):
             os.remove(cropped_img)
-    # Title and subtitle inside border
     pdf.set_xy(border_x, border_y + 85)
     pdf.set_font('Times', 'B', 16)
     pdf.cell(border_w, 12, clean_text_for_pdf(title), ln=2, align='C')
     pdf.set_font('Times', 'I', 12)
     pdf.cell(border_w, 8, clean_text_for_pdf(f'A story by {author}'), ln=2, align='C')
-    # Centered logos and text at the bottom
     webis_text = 'webis.de'
     uni_text = 'uni-weimar.de'
     webis_logo_w, webis_logo_h = 10, 10
@@ -115,96 +129,180 @@ def generate_storybook_pdf(title, author, paragraphs, images, cover_img, webis_l
     pdf.cell(uni_text_w, 5, uni_text, align='L')
     if bauhaus_logo and os.path.exists(bauhaus_logo):
         pdf.image(bauhaus_logo, x=x_start + webis_text_w + spacing + webis_logo_w + spacing + uni_text_w + spacing, y=y_pos, w=bauhaus_logo_w, h=bauhaus_logo_h)
-    # Story pages with alternating layouts
-    for i, (para, img) in enumerate(zip(paragraphs, images)):
+
+    # Story pages: one per scene, alternating image/text layout with perfect wrap
+    for i, scene in enumerate(scenes):
         pdf.add_page()
         pdf.set_auto_page_break(auto=False)
-        pdf.set_left_margin(25)
-        pdf.set_right_margin(25)
-        pdf.set_font('Times', 'B', 14)
+        # --- Layout parameters ---
+        margin = 25  # Attractive outer margin
+        img_w = 90   # Slightly larger image for visual balance
+        img_h = 110
+        col_gap = 12  # Space between image and text
+        text_w = 210 - 2 * margin - img_w - col_gap  # Remaining width for text beside image
+        y_start = 38
+        font_size = 13
+        pdf.set_left_margin(margin)
+        pdf.set_right_margin(margin)
+        pdf.set_font('Times', 'B', 15)
         pdf.set_xy(0, 18)
+        # Use the user-provided story title (title argument)
         pdf.cell(0, 10, clean_text_for_pdf(title), ln=1, align='C')
-        pdf.set_font('Times', '', 12)
-        if i % 3 == 0:
-            col_y = 35
-            col_w = 80
-            text_x = 25
-            img_x = 115
-            pdf.set_xy(text_x, col_y)
-            pdf.multi_cell(col_w, 5, clean_text_for_pdf(para), align='J')
-            if img and os.path.exists(img):
-                cropped_img = crop_to_aspect(img, (180, 120))
-                pdf.set_xy(img_x, col_y)
-                pdf.set_draw_color(0, 0, 0)
-                pdf.set_line_width(0.3)
-                pdf.rect(img_x - 2, col_y - 2, 60 + 4, 40 + 4)
-                pdf.image(cropped_img, x=img_x, y=col_y, w=60, h=40)
-                if cropped_img != img and os.path.exists(cropped_img):
-                    os.remove(cropped_img)
-        elif i % 3 == 1:
-            col_y = 35
-            col_w = 80
-            img_x = 25
-            text_x = 115
-            if img and os.path.exists(img):
-                cropped_img = crop_to_aspect(img, (180, 120))
-                pdf.set_xy(img_x, col_y)
-                pdf.set_draw_color(0, 0, 0)
-                pdf.set_line_width(0.3)
-                pdf.rect(img_x - 2, col_y - 2, 60 + 4, 40 + 4)
-                pdf.image(cropped_img, x=img_x, y=col_y, w=60, h=40)
-                if cropped_img != img and os.path.exists(cropped_img):
-                    os.remove(cropped_img)
-            pdf.set_xy(text_x, col_y)
-            pdf.multi_cell(col_w, 5, clean_text_for_pdf(para), align='J')
+        pdf.set_font('Times', '', font_size)
+        line_height = 8
+        page_w = 210
+        full_text_w = page_w - 2 * margin
+
+        # Combine all paragraphs into one single continuous paragraph
+        paragraphs = scene.get('paragraphs', [])
+        full_text = clean_text_for_pdf(' '.join([re.sub(r'\s+', ' ', p).strip() for p in paragraphs]))
+        img = scene.get('image')
+
+        # Determine layout: odd pages image left, even pages image right
+        if i % 2 == 0:
+            img_x = margin
+            text_x = margin + img_w + col_gap
         else:
-            img_w = 70
-            img_h = 40
-            img_x = (210 - img_w) / 2
-            img_y = 30
-            if img and os.path.exists(img):
-                cropped_img = crop_to_aspect(img, (210, 120))
-                pdf.set_draw_color(0, 0, 0)
-                pdf.set_line_width(0.3)
-                pdf.rect(img_x - 2, img_y - 2, img_w + 4, img_h + 4)
-                pdf.image(cropped_img, x=img_x, y=img_y, w=img_w, h=img_h)
-                if cropped_img != img and os.path.exists(cropped_img):
-                    os.remove(cropped_img)
-                text_y = img_y + img_h + 8
-            else:
-                text_y = 40
-            pdf.set_xy(25, text_y)
-            pdf.multi_cell(160, 5, clean_text_for_pdf(para), align='J')
+            img_x = page_w - margin - img_w
+            text_x = margin
+
+        # Draw image if exists
+        img_drawn = False
+        if img and os.path.exists(img):
+            cropped_img = crop_to_aspect(img, (int(img_w*3), int(img_h*3)))
+            pdf.image(cropped_img, x=img_x, y=y_start, w=img_w, h=img_h)
+            img_drawn = True
+            if cropped_img != img and os.path.exists(cropped_img):
+                os.remove(cropped_img)
+
+        # --- Render one continuous paragraph beside and below image, no breaks ---
+        pdf.set_xy(text_x, y_start)
+        pdf.set_font('Times', '', font_size)
+        # Use a dummy FPDF to measure how many lines fit beside the image
+        from fpdf import FPDF as DummyFPDF
+        dummy = DummyFPDF()
+        dummy.add_page()
+        dummy.set_font('Times', '', font_size)
+        dummy.set_left_margin(0)
+        dummy.set_right_margin(0)
+        dummy.set_xy(0, 0)
+        lines = dummy.multi_cell(text_w, line_height, full_text, align='J', split_only=True)
+        max_lines = int(img_h // line_height)
+        beside_lines = lines[:max_lines]
+        below_lines = lines[max_lines:]
+        # Draw text beside image (as one continuous paragraph)
+        pdf.set_xy(text_x, y_start)
+        beside_text = ' '.join(beside_lines)
+        pdf.multi_cell(text_w, line_height, beside_text, align='J')
+        pdf.set_x(text_x)
+        # Draw overflow text below image (as continuation, no new paragraph)
+        if below_lines:
+            below_y = y_start + img_h + 8  # Extra space below image
+            pdf.set_xy(margin, below_y)
+            below_text = ' '.join(below_lines)
+            pdf.multi_cell(full_text_w, line_height, below_text, align='J')
+            pdf.set_x(margin)
+
+        # Add page number
         pdf.set_y(-15)
         pdf.set_font('Times', '', 10)
         pdf.cell(0, 10, f'{i+1}', align='C')
     return pdf
 
 
+def parse_generated_story_json(uuid):
+    story_dir = os.path.join(GENERATED_STORIES_BASE, uuid)
+    story_json_path = os.path.join(story_dir, 'story.json')
+    scenes = []
+    title = 'Your Story'
+    
+    if os.path.exists(story_json_path):
+        try:
+            with open(story_json_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            
+            scenes = data.get('scenes', [])
+            if scenes and 'title' in scenes[0]:
+                title = scenes[0]['title']
+            
+            # Debug: Print scene information
+            print(f"Found {len(scenes)} scenes")
+            for i, scene in enumerate(scenes):
+                print(f"Scene {i+1}: {scene.get('title', 'No title')}")
+                print(f"  Paragraphs: {len(scene.get('paragraphs', []))}")
+                if scene.get('paragraphs'):
+                    print(f"  First paragraph preview: {scene['paragraphs'][0][:50]}...")
+            
+            # Normalize image paths for all scenes
+            for scene in scenes:
+                img_path = scene.get('image')
+                if img_path:
+                    # Handle Windows and Unix path separators
+                    clean_path = img_path.replace('generated_stories\\', '').replace('generated_stories/', '')
+                    scene['image'] = os.path.join(GENERATED_STORIES_BASE, clean_path)
+                else:
+                    scene['image'] = None
+                    
+        except Exception as e:
+            print(f"Error loading story JSON: {e}")
+            # Create fallback scenes
+            scenes = [
+                {
+                    'title': 'Scene 1',
+                    'paragraphs': ['Scene 1 content will be displayed here.'],
+                    'image': None
+                },
+                {
+                    'title': 'Scene 2', 
+                    'paragraphs': ['Scene 2 content will be displayed here.'],
+                    'image': None
+                },
+                {
+                    'title': 'Scene 3',
+                    'paragraphs': ['Scene 3 content will be displayed here.'],
+                    'image': None
+                }
+            ]
+    else:
+        print(f"Story file not found: {story_json_path}")
+        # Create fallback scenes
+        scenes = [
+            {
+                'title': 'Scene 1',
+                'paragraphs': ['Scene 1 content will be displayed here.'],
+                'image': None
+            },
+            {
+                'title': 'Scene 2', 
+                'paragraphs': ['Scene 2 content will be displayed here.'],
+                'image': None
+            },
+            {
+                'title': 'Scene 3',
+                'paragraphs': ['Scene 3 content will be displayed here.'],
+                'image': None
+            }
+        ]
+    
+    return title, scenes
+
+
 def render_page():
-    def star_rating(label, explanation, key):
+    def star_rating(label, explanation):
         col1, col2 = st.columns([2, 4])
         with col1:
             st.markdown(f"<b>{label}</b>", unsafe_allow_html=True)
         with col2:
             st.markdown(f"<span style='font-size:0.95rem;color:#bbb'>{explanation}</span>", unsafe_allow_html=True)
         options = ["⭐", "⭐⭐", "⭐⭐⭐"]
-        current_value = st.session_state.get(key, 0)
-        if isinstance(current_value, int) and 1 <= current_value <= 3:
-            index = current_value - 1
-        elif isinstance(current_value, str) and current_value in options:
-            index = options.index(current_value)
-        else:
-            index = 0
         rating = st.selectbox(
             label=f"{label} rating",
             options=options,
-            index=index,
-            key=key + '_select',
+            index=0,
             label_visibility="collapsed"
         )
-        st.session_state[key] = options.index(rating) + 1 if rating in options else 0
         st.markdown("<br>", unsafe_allow_html=True)
+        return rating
 
     def content():
         st.markdown("<div style='font-size: 3rem; text-align: center;'>⭐</div>", unsafe_allow_html=True)
@@ -214,42 +312,55 @@ def render_page():
         <div style='font-size:1.1rem; margin-bottom:0.5rem;'><b>Please rate your story on the following aspects:</b><br>
         <span style='font-size:0.98rem;'>1 star = Low, 2 stars = Medium, 3 stars = High</span></div>
         """, unsafe_allow_html=True)
-        star_rating("Empathy", "How much did you feel for the characters?", "rate_empathy")
-        star_rating("Engagement", "How much did the story keep your attention?", "rate_engagement")
-        star_rating("Surprise", "How unexpected or original was the story?", "rate_surprise")
-        st.text_area("Share your thoughts...", key="feedback_text")
+        empathy_rating = star_rating("Empathy", "How much did you feel for the characters?")
+        engagement_rating = star_rating("Engagement", "How much did the story keep your attention?")
+        surprise_rating = star_rating("Surprise", "How unexpected or original was the story?")
+        feedback_text = st.text_area("Share your thoughts...")
+        
         with st.container():
             st.markdown('<div class="green-btn">', unsafe_allow_html=True)
             if st.button("Submit Feedback & Print", key="submit_and_print"):
                 st.success("Thank you for your feedback! Printing your storybook...")
+                
+                # Convert star ratings to numbers
+                empathy_num = len(empathy_rating) if empathy_rating in ['⭐', '⭐⭐', '⭐⭐⭐'] else 0
+                engagement_num = len(engagement_rating) if engagement_rating in ['⭐', '⭐⭐', '⭐⭐⭐'] else 0
+                surprise_num = len(surprise_rating) if surprise_rating in ['⭐', '⭐⭐', '⭐⭐⭐'] else 0
+                
                 # Show user rating summary
                 st.markdown(f"""
                 <b>Your Ratings:</b><br>
-                Empathy: {'⭐'*st.session_state.get('rate_empathy',0)}{'☆'*(3-st.session_state.get('rate_empathy',0))}<br>
-                Engagement: {'⭐'*st.session_state.get('rate_engagement',0)}{'☆'*(3-st.session_state.get('rate_engagement',0))}<br>
-                Surprise: {'⭐'*st.session_state.get('rate_surprise',0)}{'☆'*(3-st.session_state.get('rate_surprise',0))}<br>
+                Empathy: {empathy_rating}{'☆'*(3-empathy_num)}<br>
+                Engagement: {engagement_rating}{'☆'*(3-engagement_num)}<br>
+                Surprise: {surprise_rating}{'☆'*(3-surprise_num)}<br>
                 """, unsafe_allow_html=True)
+                
                 # Save feedback to CSV
                 save_feedback(
-                    st.session_state.get('rate_empathy', 0),
-                    st.session_state.get('rate_engagement', 0),
-                    st.session_state.get('rate_surprise', 0),
-                    st.session_state.get('feedback_text', ''),
+                    empathy_num,
+                    engagement_num,
+                    surprise_num,
+                    feedback_text,
                     st.session_state.get('story_idea', 'Your Story')
                 )
-                time.sleep(3)
-                paragraphs, images = parse_story_md(STORY_MD)
-                cover_img = images[0] if images and images[0] and os.path.exists(images[0]) else None
-                title = st.session_state.get('story_idea', 'Your Story')
+                
+                # Generate and print PDF
+                session_uuid = st.session_state.get('myuuid')
+                title, scenes = parse_generated_story_json(session_uuid)
+                cover_img = scenes[0]['image'] if scenes and scenes[0]['image'] and os.path.exists(scenes[0]['image']) else None
+                user_title = st.session_state.get('story_idea', title)
                 author = 'Illumulus'
-                pdf = generate_storybook_pdf(title, author, paragraphs, images, cover_img, WEBIS_LOGO, BAUHAUS_LOGO)
-                pdf_path = os.path.join(os.path.dirname(__file__), 'storybook.pdf')
-                pdf.output(pdf_path)
+                pdf = generate_storybook_pdf(user_title, author, scenes, cover_img, WEBIS_LOGO, BAUHAUS_LOGO)
+                # Always overwrite the same file in the components folder
+                pdf_path = os.path.join(os.path.dirname(__file__), "storybook.pdf")
                 try:
+                    pdf.output(pdf_path)
                     os.startfile(pdf_path, 'print')
-                except Exception as e:
-                    st.error(f"Direct print failed: {e}")
-                # Reset the session for a new story
+                    st.success("PDF sent to printer successfully!")
+                except PermissionError:
+                    st.error("Permission denied: Please close 'storybook.pdf' in any viewer or printer before generating a new story.")
+                    return
+                # Reset and go back to start
                 st.session_state.page_idx = 0
                 st.session_state.myuuid = str(uuid.uuid4())
                 st.rerun()
