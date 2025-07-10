@@ -90,48 +90,65 @@ def crop_to_aspect(img_path, target_size):
 def generate_storybook_pdf(title, author, scenes, cover_img, webis_logo, bauhaus_logo):
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=18)
-    # Cover page (unchanged)
+    # Cover page (updated for professional look)
     pdf.add_page()
     border_x = 25
     border_y = 25
     border_w = 160
-    border_h = 160
+    border_h = 200  # Increased for better balance
+
+    # Draw border
     pdf.set_draw_color(0, 0, 0)
     pdf.set_line_width(0.5)
     pdf.rect(border_x, border_y, border_w, border_h)
+
+    # Larger, centered image inside border
+    img_margin = 10
+    img_max_w = border_w - 2 * img_margin
+    img_max_h = 110  # Increased height for less bottom gap
+    img_x = border_x + img_margin
+    img_y = border_y + img_margin
+
     if cover_img and os.path.exists(cover_img):
-        img_w, img_h = 110, 70
-        img_x = border_x + (border_w - img_w) / 2
-        img_y = border_y + 5
-        cropped_img = crop_to_aspect(cover_img, (int(img_w*3), int(img_h*3)))
-        pdf.image(cropped_img, x=img_x, y=img_y, w=img_w, h=img_h)
+        cropped_img = crop_to_aspect(cover_img, (int(img_max_w*3), int(img_max_h*3)))
+        pdf.image(cropped_img, x=img_x, y=img_y, w=img_max_w, h=img_max_h)
         if cropped_img != cover_img and os.path.exists(cropped_img):
             os.remove(cropped_img)
-    pdf.set_xy(border_x, border_y + 85)
-    pdf.set_font('Times', 'B', 16)
-    # Always use the main story title for the cover page
-    pdf.cell(border_w, 12, clean_text_for_pdf(title), ln=2, align='C')
-    pdf.set_font('Times', 'I', 12)
-    pdf.cell(border_w, 8, clean_text_for_pdf(f'A story by {author}'), ln=2, align='C')
-    webis_text = 'webis.de'
-    uni_text = 'uni-weimar.de'
-    webis_logo_w, webis_logo_h = 10, 10
-    bauhaus_logo_w, bauhaus_logo_h = 18, 10
-    spacing = 4
-    pdf.set_font('Times', '', 10)
-    webis_text_w = pdf.get_string_width(webis_text)
-    uni_text_w = pdf.get_string_width(uni_text)
-    total_w = webis_text_w + spacing + webis_logo_w + spacing*2 + uni_text_w + spacing + bauhaus_logo_w
-    x_start = (210 - total_w) / 2
-    y_pos = 200
-    pdf.set_xy(x_start, y_pos + 2)
-    pdf.cell(webis_text_w, 5, webis_text, align='L')
+
+    # Title and author below image, inside border
+    text_y = img_y + img_max_h + 8
+    pdf.set_xy(border_x, text_y)
+    pdf.set_font('Times', 'B', 18)
+    # Use multi_cell for title to wrap long titles, centered
+    pdf.multi_cell(border_w, 12, clean_text_for_pdf(title), align='C')
+    pdf.ln(8)  # Add vertical space between title and author
+    pdf.set_font('Times', 'I', 13)
+    pdf.set_x(border_x)  # Ensure X is at the left border
+    pdf.multi_cell(border_w, 8, clean_text_for_pdf(f'A story by {author}'.strip()), align='C')
+
+    # Logos and name links below the border, centered and larger
+    logo_y = border_y + border_h + 10  # Just below the border
+    webis_logo_w, webis_logo_h = 24, 14
+    bauhaus_logo_w, bauhaus_logo_h = 32, 14
+    spacing = 18
+    logos_total_w = webis_logo_w + spacing + bauhaus_logo_w
+    logos_x = border_x + (border_w - logos_total_w) / 2
+
+    # After drawing the logos
+    # webis logo
     if webis_logo and os.path.exists(webis_logo):
-        pdf.image(webis_logo, x=x_start + webis_text_w + spacing, y=y_pos, w=webis_logo_w, h=webis_logo_h)
-    pdf.set_xy(x_start + webis_text_w + spacing + webis_logo_w + spacing, y_pos + 2)
-    pdf.cell(uni_text_w, 5, uni_text, align='L')
+        pdf.image(webis_logo, x=logos_x, y=logo_y, w=webis_logo_w, h=webis_logo_h)
+        pdf.set_xy(logos_x, logo_y + webis_logo_h + 2)
+        pdf.set_font('Times', '', 11)
+        pdf.cell(webis_logo_w, 6, 'webis.de', align='C')
+
+    # bauhaus logo
     if bauhaus_logo and os.path.exists(bauhaus_logo):
-        pdf.image(bauhaus_logo, x=x_start + webis_text_w + spacing + webis_logo_w + spacing + uni_text_w + spacing, y=y_pos, w=bauhaus_logo_w, h=bauhaus_logo_h)
+        bauhaus_x = logos_x + webis_logo_w + spacing
+        pdf.image(bauhaus_logo, x=bauhaus_x, y=logo_y, w=bauhaus_logo_w, h=bauhaus_logo_h)
+        pdf.set_xy(bauhaus_x, logo_y + bauhaus_logo_h + 2)
+        pdf.set_font('Times', '', 11)
+        pdf.cell(bauhaus_logo_w, 6, 'uni-weimar.de', align='C')
 
     # Story pages: one per scene, alternating image/text layout with perfect wrap
     for i, scene in enumerate(scenes):
@@ -144,7 +161,7 @@ def generate_storybook_pdf(title, author, scenes, cover_img, webis_logo, bauhaus
         col_gap = 12  # Space between image and text
         text_w = 210 - 2 * margin - img_w - col_gap  # Remaining width for text beside image
         y_start = 38
-        font_size = 13
+        font_size = 16  # Increased font size for story pages
         pdf.set_left_margin(margin)
         pdf.set_right_margin(margin)
         pdf.set_font('Times', 'B', 15)
@@ -152,7 +169,7 @@ def generate_storybook_pdf(title, author, scenes, cover_img, webis_logo, bauhaus
         # Show just 'Scene1', 'Scene2', etc. at the top of each page
         pdf.cell(0, 10, f"Scene{i+1}", ln=1, align='C')
         pdf.set_font('Times', '', font_size)
-        line_height = 8
+        line_height = 10  # Increased line height for readability
         page_w = 210
         full_text_w = page_w - 2 * margin
 
@@ -174,6 +191,11 @@ def generate_storybook_pdf(title, author, scenes, cover_img, webis_logo, bauhaus
         if img and os.path.exists(img):
             cropped_img = crop_to_aspect(img, (int(img_w*3), int(img_h*3)))
             pdf.image(cropped_img, x=img_x, y=y_start, w=img_w, h=img_h)
+            # Draw border around the image
+            border_pad = 2  # Optional: small padding for the border
+            pdf.set_draw_color(0, 0, 0)
+            pdf.set_line_width(0.5)
+            pdf.rect(img_x - border_pad, y_start - border_pad, img_w + 2*border_pad, img_h + 2*border_pad)
             img_drawn = True
             if cropped_img != img and os.path.exists(cropped_img):
                 os.remove(cropped_img)
