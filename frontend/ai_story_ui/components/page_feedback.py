@@ -11,8 +11,6 @@ import json
 import tempfile
 import sys
 import subprocess
-from PyPDF2 import PdfReader, PdfWriter
-
 # Paths to logos
 WEBIS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../webis_logo.png'))
 BAUHAUS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../Bauhaus-Universität_Weimar_logo.png'))
