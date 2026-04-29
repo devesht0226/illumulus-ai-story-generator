@@ -1,0 +1,39 @@
+{
+  "user_id": "00000000-0000-4000-8000-000000000001",
+  "story_title": "The Quest for Luminous Levia (sample)",
+  "scenes": [
+    {
+      "id": 1,
+      "title": "Scene 1: The Hidden Waterways",
+      "image": "scene1.png",
+      "paragraphs": [
+        "Luna's fin sliced through the crystal-clear waters of Glimmer Grotto, her gaze locked on Jam's agile form as he navigated the twisted passages.",
+        "Their rival quest for Luminous Levia had brought an undercurrent of tension, but beneath the surface, their bond remained unshaken.",
+        "The air was heavy with anticipation, the faint scent of salt and seaweed carried on the gentle currents."
+      ],
+      "metadata": {}
+    },
+    {
+      "id": 2,
+      "title": "Scene 2: Ancient Tales and Tavern Legends",
+      "image": "scene2.png",
+      "paragraphs": [
+        "In a hidden tavern, reclusive crabs shared hushed whispers of an ancient prophecy — the Luminous Levia bloomed only once every three moon cycles.",
+        "Jam's ears perked up at this revelation, his competitive drive urging him to seize the first opportunity.",
+        "Luna's skeptical gaze lingered on his friend, as if weighing the merits of such an undertaking."
+      ],
+      "metadata": {}
+    },
+    {
+      "id": 3,
+      "title": "Scene 3: Depths Unveiled",
+      "image": "scene3.png",
+      "paragraphs": [
+        "As they descended into the darkest trenches, bioluminescent creatures illuminated their surroundings, painting vivid blue-green hues across the inky blackness.",
+        "Jam's confidence rose with each triumphant discovery — the rush of adrenaline fueled by Luna's unwavering support.",
+        "Luminous Levia blooms floated above like moon-kissed clouds, their ethereal glow pulsating through the darkness."
+      ],
+      "metadata": {}
+    }
+  ]
+}

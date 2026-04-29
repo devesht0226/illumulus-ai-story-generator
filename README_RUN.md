@@ -65,6 +65,8 @@ cd "E:\FINAL PROJECT\project-illumulus-ss25\frontend"
 - Feedback CSV: `frontend/ai_story_ui/feedback.csv`
 - Exported PDF: `frontend/ai_story_ui/components/storybook.pdf`
 
+**Repository examples (for sharing / grading):** see the `examples/` folder — sample `story.json` + images, `feedback.example.csv`, and `storybook.example.pdf`. These are not live run outputs; they show the same file shapes for anyone browsing GitHub.
+
 ## Stop services
 
 - Press `Ctrl+C` in both terminals.
