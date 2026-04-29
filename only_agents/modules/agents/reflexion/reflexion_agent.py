@@ -20,7 +20,7 @@ class ReflexionAgent:
     Agent that evaluates and improves a story using LLM and human feedback,
     repeating the process until the story scores ≥ 9 or retry limit is reached.
     """
-    def __init__(self, client: LLMClient = None, max_retries: int = 0):
+    def __init__(self, client: LLMClient = None, max_retries: int = 1):
         self.client = client or LLMClient()
         self.max_retries = max_retries
         self.system_prompt, self.eval_template, self.revision_template, self.feedback_prompt = load_reflexion_prompts()
@@ -53,7 +53,7 @@ class ReflexionAgent:
     #         lines.append(line)
     #     return "\n".join(lines)
 
-    def improve_story(self, story: str, human_feedback: str = None) -> str:
+    def improve_story(self, story: str, user_id: str, human_feedback: str = "") -> str:
         """
         Self-reflective improvement loop using LLM + human feedback.
         """
@@ -62,17 +62,33 @@ class ReflexionAgent:
         print(f"\n🤖 LLM Feedback:\n{llm_feedback}")
 
         if human_feedback is None:
-            human_feedback = self.get_human_feedback()
+            human_feedback = ""
         print(f"\n🧑 Human Feedback:\n{human_feedback}")
 
         combined_feedback = f"{llm_feedback}\n\n{human_feedback}"
 
         current_story = story
         best_story = story
-        best_score = -1
+        best_score = -1.0
 
-        for attempt in range(1, self.max_retries + 0):
+        attempts = max(1, self.max_retries)
+        for attempt in range(1, attempts + 1):
             print(f"\n🔁 Reflexion Round {attempt}")
+
+            # Revise story using combined feedback.
+            # The revision prompt requires UUID; keep story context available as well.
+            revision_prompt = self.revision_template.format(
+                story=current_story,
+                feedback=combined_feedback,
+                UUID=user_id,
+            )
+            messages = [
+                {"role": "system", "content": "You are a story rewriting assistant."},
+                {"role": "user", "content": revision_prompt}
+            ]
+            revised_story = self.client.send(messages, stream=False, agent_name="ReflexionRewriter")
+            if revised_story:
+                current_story = revised_story
 
             eval_prompt = self.eval_template.format(story=current_story)
             messages = [
@@ -93,13 +109,5 @@ class ReflexionAgent:
                 print("✅ Desired score reached (≥ 9). Stopping early.")
                 break
 
-            # Revise story using combined feedback
-            revision_prompt = self.revision_template.format(story=current_story, feedback=combined_feedback)
-            messages = [
-                {"role": "system", "content": "You are a story rewriting assistant."},
-                {"role": "user", "content": revision_prompt}
-            ]
-            current_story = self.client.send(messages, stream=False, agent_name="ReflexionRewriter")
-
         print(f"\n🏁 Best Score Achieved: {best_score}")
-        return best_story
+        return best_story if best_score >= 0 else current_story

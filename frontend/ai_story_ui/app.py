@@ -89,7 +89,7 @@ def main():
                 else:
                     st.session_state['story_generation_started'] = True
                     st.session_state.page_idx = 4  # Index for "Scene 1"
-                    st.rerun()
+                    getattr(st, "rerun", st.experimental_rerun)()
             except Exception as e:
                 st.error(f"DEV MODE: An exception occurred during auto-generation: {e}")
                 st.session_state['story_generation_started'] = 'failed'
@@ -111,14 +111,14 @@ def main():
             if st.session_state.page_idx > 0 and st.session_state.page_idx not in CUSTOM_NAV_PAGES:
                 if st.button("⬅️ Back", key="nav_back"):
                     st.session_state.page_idx -= 1
-                    st.rerun()
+                    getattr(st, "rerun", st.experimental_rerun)()
 
             # Next Button (skip for CUSTOM_NAV_PAGES)
             if (st.session_state.page_idx < len(PAGES) - 1 and 
                 st.session_state.page_idx not in CUSTOM_NAV_PAGES):
                 if st.button("Next ➡️", key="nav_next"):
                     st.session_state.page_idx += 1
-                    st.rerun()
+                    getattr(st, "rerun", st.experimental_rerun)()
 
             st.markdown('</div>', unsafe_allow_html=True)
 

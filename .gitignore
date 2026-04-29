@@ -23,6 +23,7 @@ MANIFEST
 
 # Virtualenv
 .env
+.env.*
 .venv
 env/
 venv/
@@ -51,3 +52,10 @@ openvoice/
 user_interface/
 story_image/only_agents/generated_stories/**/*.png
 only_agents/generated_stories/**/*.json
+
+# Illumulus runtime outputs (do not commit)
+only_agents/generated_stories/
+frontend/ai_story_ui/feedback.csv
+frontend/ai_story_ui/temp_story_inputs.json
+frontend/ai_story_ui/components/storybook.pdf
+feedback.csv

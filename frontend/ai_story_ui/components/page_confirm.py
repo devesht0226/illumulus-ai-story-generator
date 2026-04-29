@@ -212,7 +212,7 @@ def render_page():
                     result = asyncio.run(run_stepwise_story_pipeline(story_ctx, stream_progress))
                     st.session_state['story_generation_started'] = True
                     st.session_state.page_idx = 4
-                    st.rerun()
+                    getattr(st, "rerun", st.experimental_rerun)()
                 except Exception as e:
                     st.error(f"An error occurred during story generation: {e}")
 

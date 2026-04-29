@@ -1,177 +1,90 @@
-```markdown
+# Illumulus Only Agents
 
-##  TODO List
+This folder contains the story-generation backend used by the Streamlit frontend.
+It includes prompt-driven agents, a reflexion loop, robust JSON parsing, and scene-level image generation.
 
-| #   | Task                                                      | Assigned | Status / Notes                            |
-| --- | --------------------------------------------------------- | -------- | ----------------------------------------- |
-| 1   | Test the params passed to LLM and record behavior         | Adi      | Inference left only                       |
-| 2   | Create test cases for workspace                           | Rizvi    | Almost done, few integration tests remain |
-| 2.1 | Add how to run test cases in README                       | Rizvi    |                                           |
-| 3   | Improve logging                                           | Rizvi    | ✅ Done                                |
-| 4   | Feedback and metric addition                              | Adi      | ✅ Gemacht (not integrated with workflow)  |
-| 4.1 | Add feedback tools under `agentic_story/tools/`           | Rizvi    | Yet to consider                           |
-| 4.2 | Add TACCO and SEANCE (different Python versions)          | Adi      | Planned                                   |
-| 5   | Add framework for prompts, include P2 (see Google Sheets) | Adi      | Planned                                   |
-| 6   | Use `prompts_story.json` to generate stories for analysis | Adi      | ✅ Gemacht                                 |
-| 7   | Add benchmarking framework                                | Adi      | Planned                                   |
-| 8   | Image generation via multimodal models (e.g. flux)        | Rizvi    | In review / Can it be improved?           |
-| 9   | Add workflow diagram in README                            | Adi      | ✅ Gemacht                                |
-| 10  | Add simple GUI using Gradio for mock presentation         | Adi      | ✅ Gemacht                                |
-| 11  | Reflexion Agent for better results                        | Rizvi    | ✅ Done                                   |
-| 12  | Text-to-image generation for paragraph                    | Rizvi    | Under research                            |
-| 13  | Introduce RAG in the current agentic system               | Rizvi    | Need to consoder                          |
+## What this module does
 
+- Generates `background`, `personas`, and `outline`
+- Expands into story scenes (`narrative` phase)
+- Improves story with `reflexion`
+- Writes final output to `only_agents/generated_stories/<uuid>/story.json`
+- Generates and stores scene images (`scene1.png`, `scene2.png`, `scene3.png`)
 
-### Observations
-1. giving precise feedback works
-2. even though context widnow of llm (webis) is big, but for better quality it 
-should be under some limit (i dont know how to find this limit), 
-so some form keyword or summarise agent in loop/in b/w agents , may work
-3. integration test case running take almost 45-60 mins.
+## Current pipeline entry points
 
+The active pipeline files are:
 
-# Agentic Story Pipeline
+- `modules/pipeline/streamlit_pipeline_reflexion.py` (used by Streamlit app)
+- `modules/pipeline/run_pipeline_reflexion.py` (CLI-style runner)
+- `modules/pipeline/gradio_pipeline_reflexion.py` (Gradio variant)
+- `modules/pipeline/auto_story_batch.py` (batch mode)
 
-A modular, agent-based pipeline for interactive story generation with human–LLM collaboration. This project orchestrates multiple “agents” (Outline, Background, Persona, Plot, Feedback, Revision, Synthesis, Verification), each backed by a shared LLM client, to produce and refine narrative drafts.
+## Setup
 
----
+From repo root:
 
-##  Features
-
-- **Modular Agents**  
-  - Outline → Background → Persona → → Synthesis → Plot → Feedback → Revision → Reflexion → Verification  
-  - Each agent in its own package, with separate prompt templates (YAML).
-
-- **Human-in-the-Loop**  
-  - Inspect & edit after every LLM step via `prompt_edit()`.
-  - Collect both LLM and human feedback before revision.
-
-- **Configurable Generation**  
-  - Centralized settings in `configs/api_config.yml` (model, endpoint, timeouts, sampling).
-  - `.env` support via `python-dotenv`.
-
-- **Streaming & Batch Modes** (in progress-rizvi)  
-  - Support for streaming or blocking LLM responses.
-  - Automatic handling of JSON and NDJSON formats.
-
-- **Testing & CI**  
-  - Unit tests for every agent and client in `tests/`.
-  - Example GitHub Actions workflow for automated linting & `pytest`.
-
----
-
-##  Folder Structure
-
+```powershell
+cd "E:\FINAL PROJECT\project-illumulus-ss25"
 ```
 
-agentic\_story/
-├── configs/           # YAML configs (api, logging, generation defaults)
-├── prompts/           # LLM “system” & “user” templates (one YAML per agent)
-├── modules/
-│   ├── clients/       # LLMClient implementation
-│   ├── agents/        # Agents: outline, plot, feedback, revision, …
-│   ├── pipeline/      # `run_pipeline.py` orchestrator
-│   └── utils/         # Shared helpers (I/O, logging, parsing)
-├── scripts/           # Convenience scripts (start\_local.sh, deploy.sh)
-├── data/              # Examples & output
-├── tests/             # Unit & integration tests
-├── .env               # Local environment variables (not checked in)
-├── requirements.txt   # Python dependencies
-└── README.md          # This file
+Create and activate virtual environment (Windows PowerShell):
 
-````
-
----
-
-##  Installation
-
-1. **Clone the repo**  
-   ```bash
-   git clone https://git.webis.de/code-teaching/projects/project-illumulus-ss25.git
-   cd project-illumulus-ss25/only_agents
-  
-````
-
-2. **Create & activate a virtual environment**
-
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-   pip install --upgrade pip
-   pip install -r requirements.txt
-   ```
-
----
-Image
-!(/home/prims/Projeckts/rearranging_illumulus_2025_repo/project-illumulus-ss25/only_agents/images_videos/Untitled Diagram(3)-Page-7.drawio.png)
-
-
----
-
-##  Configuration (TODO)
-
-1. **Copy `.env.example` to `.env`** (create if missing):
-
-   ```dotenv
-   # .env
-   LLM_API_URL=https://llm.srv.webis.de/api/chat
-   LLM_MODEL=default
-   API_CONFIG_PATH=agentic_story/configs/api_config.yml
-   ```
-
-2. **Edit `configs/api_config.yml`** to tweak:
-
-   * `llm_api.url` / `model` / `timeout` / `stream`
-   * `generation.max_tokens` / `temperature` / `top_p` / `frequency_penalty` / `presence_penalty`
-
-3. **(Optional) Logging** (TODO)
-
-   * Configure `configs/logging.yml` to adjust log levels, handlers, and formatters.
-
----
-
-## ▶ Usage
-
-Run the full interactive pipeline:
-
-```bash (TODO)
-# via start_local.sh (exports env & starts pipeline)
-./scripts/start_local.sh
-
-# or manually for terminal interaction:
-python3 modules/pipeline/run_pipeline.py
-
-# for GUI interaction
-python3 modules/pipeline/gradio_pipeline.py
-
-
-
+```powershell
+python -m venv .venv
+& ".\.venv\Scripts\Activate.ps1"
 ```
 
-1. Enter your story idea.
-2. Review & optionally edit each LLM-generated step: outline, draft, feedback.
-3. Provide free-form human feedback.
-4. Receive the final revised story.
+Install backend dependencies:
 
----
-
-##  Testing & CI  (TODO)
-
-* **Run tests locally**
-
-  ```bash
-  pytest --maxfail=1 --disable-warnings -q
-  ```
-
-* **GitHub Actions**
-  A workflow at `.github/workflows/ci.yml` installs dependencies and runs your test suite on every push & PR to `main`.
-
-
-
-
+```powershell
+cd only_agents
+pip install -r requirements.txt
 ```
+
+## Configuration
+
+Configure API values in either `.env` or `configs/api_config.yml`.
+
+Example `.env`:
+
+```dotenv
+LLM_API_URL=https://llm.srv.webis.de/api/chat
+LLM_MODEL=default
+```
+
+`configs/api_config.yml` controls defaults like timeout, temperature, top_p, penalties, and stream mode.
+
+## Output structure
+
+Each generation creates:
+
+```text
+only_agents/generated_stories/<uuid>/
+├── story.json
+├── scene1.png
+├── scene2.png
+└── scene3.png
+```
+
+## Local validation
+
+Run a basic setup check from repo root:
+
+```powershell
+cd frontend
+python test_setup.py
+```
+
+Run backend client tests:
+
+```powershell
+cd ..\only_agents
+pytest -q tests/test_clients.py
+```
+
+## Notes for contributors
+
+- Do not commit secrets (`.env`, tokens, credentials).
+- Do not commit runtime artifacts from `generated_stories/`.
+- Keep prompts and schema aligned so story JSON remains parseable and scene-safe.

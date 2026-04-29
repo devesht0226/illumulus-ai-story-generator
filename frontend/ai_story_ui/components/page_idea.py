@@ -34,6 +34,6 @@ def render_page():
         if st.button("Next ➡️", key="idea_next", use_container_width=False):
             save_story_inputs(idea=idea)
             st.session_state.page_idx = 1  # Camera & Character page
-            st.rerun()
+            getattr(st, "rerun", st.experimental_rerun)()
         st.markdown('</div>', unsafe_allow_html=True)
     central_box(content) 

@@ -6,10 +6,14 @@ import requests
 import yaml
 import time
 import psutil
+from typing import Any
 
 from dotenv import load_dotenv
 from requests.exceptions import JSONDecodeError
-from only_agents.modules.utils.log_config import get_logger
+try:
+    from modules.utils.log_config import get_logger
+except ModuleNotFoundError:
+    from only_agents.modules.utils.log_config import get_logger
 
 # Load .env into os.environ (so env vars override YAML)
 load_dotenv()
@@ -117,12 +121,15 @@ class LLMClient:
         response_size = 0
 
         try:
+            last_content = ""
+            if messages and isinstance(messages[-1], dict):
+                last_content = messages[-1].get("content") or ""
             logger.info({
                 "event": "LLM_REQUEST",
                 "agent": agent_name,
                 "model": self.model,
                 "payload_size_bytes": payload_size,
-                "prompt_preview": messages[-1]["content"][:200]
+                "prompt_preview": str(last_content)[:200]
             })
 
             response = requests.post(
@@ -168,6 +175,9 @@ class LLMClient:
                     content = None
                     if "message" in chunk and isinstance(chunk["message"], dict):
                         content = chunk["message"].get("content")
+                    elif "response" in chunk:
+                        # Ollama-style NDJSON chunks
+                        content = chunk.get("response")
                     elif "choices" in chunk:
                         try:
                             content = chunk["choices"][0]["message"]["content"]
@@ -176,7 +186,18 @@ class LLMClient:
 
                     if content:
                         full_content.append(content)
-                return "".join(full_content).strip()    
+                merged = "".join(full_content).strip()
+                if merged:
+                    return merged
+                raw = (response.text or "").strip()
+                # Keep historical behavior for plain invalid text.
+                # Only return raw when it looks like structured JSON/NDJSON payloads.
+                if raw and (raw.startswith("{") or raw.startswith("[")):
+                    return raw
+                return ""
+            except ValueError:
+                # JSON parsed but unknown shape should surface as an error.
+                raise
 
         except Exception as e:
             logger.error({
@@ -199,6 +220,9 @@ class LLMClient:
                 continue
             msg = chunk.get("message", {})
             content = msg.get("content")
+            if content is None and "response" in chunk:
+                # Ollama-style stream chunk
+                content = chunk.get("response")
             if content:
                 print(content, end="", flush=True)
                 full_content.append(content)
@@ -208,17 +232,73 @@ class LLMClient:
         return "".join(full_content).strip()
 
     def _extract_content(self, data: dict) -> str:
-
+        # OpenAI-style chat completion
         if "message" in data and isinstance(data["message"], dict):
             content = data["message"].get("content")
             if content is not None:
                 return content.strip()
-            
+
+        # OpenAI responses list style
+        if "messages" in data and isinstance(data["messages"], list):
+            parts = []
+            for msg in data["messages"]:
+                if isinstance(msg, dict) and isinstance(msg.get("content"), str):
+                    parts.append(msg["content"])
+            merged = "\n".join(p.strip() for p in parts if p and p.strip()).strip()
+            if merged:
+                return merged
+
+        # Generic wrappers often used by gateways/proxies
+        for key in ("content", "response", "text", "output", "result", "answer"):
+            value = data.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+
         if "choices" in data:
             try:
-                return data["choices"][0]["message"]["content"].strip()
+                msg = data["choices"][0].get("message", {})
+                if isinstance(msg, dict) and isinstance(msg.get("content"), str):
+                    return msg["content"].strip()
+                text = data["choices"][0].get("text")
+                if isinstance(text, str) and text.strip():
+                    return text.strip()
             except (KeyError, IndexError, TypeError):
                 pass
 
+        # Deep scan nested payloads to find the first meaningful string content.
+        scanned = self._deep_find_text(data)
+        if scanned:
+            return scanned
+
         raise ValueError(f"Unexpected response format: {json.dumps(data)}")
+
+    def _deep_find_text(self, obj: Any) -> str | None:
+        """
+        Recursively find a likely model-output text string in nested JSON payloads.
+        """
+        preferred_keys = {"content", "text", "response", "output", "result", "answer"}
+
+        if isinstance(obj, dict):
+            for key in preferred_keys:
+                value = obj.get(key)
+                if isinstance(value, str) and value.strip():
+                    return value.strip()
+
+            for value in obj.values():
+                found = self._deep_find_text(value)
+                if found:
+                    return found
+            return None
+
+        if isinstance(obj, list):
+            for item in obj:
+                found = self._deep_find_text(item)
+                if found:
+                    return found
+            return None
+
+        if isinstance(obj, str) and obj.strip():
+            return obj.strip()
+
+        return None
     

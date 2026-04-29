@@ -43,6 +43,6 @@ def render_page():
         if st.button("Next ➡️", key="genre_next", use_container_width=False):
             save_story_inputs(genre=st.session_state.genre_select)
             st.session_state.page_idx = 3
-            st.rerun()
+            getattr(st, "rerun", st.experimental_rerun)()
         st.markdown('</div>', unsafe_allow_html=True)
     central_box(content) 

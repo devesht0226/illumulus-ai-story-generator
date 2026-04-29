@@ -2,6 +2,7 @@ import os
 import re
 import streamlit as st
 from pathlib import Path
+from PIL import Image
 from only_agents.modules.utils.scene_loader import SceneManager
 from .layout import central_box
 
@@ -49,13 +50,18 @@ def display_scene_content(scene_num: int):
     # Determine image URL or path
     image_rel = scene.get("image", "")
     image_path = None
+    image_obj = None
     if image_rel.startswith("http"):
         image_path = image_rel
     else:
         # Image paths in the JSON are relative to the output root (e.g., "generated_stories/...").
-        full_path = OUTPUT_ROOT / image_rel
+        full_path = OUTPUT_ROOT / str(image_rel).replace("\\", "/")
         if full_path.exists():
-            image_path = str(full_path)
+            image_path = str(full_path.resolve())
+            try:
+                image_obj = Image.open(image_path)
+            except Exception:
+                image_obj = None
         else:
             # Don't show an error, just have no image path for the placeholder.
             image_path = ""
@@ -64,8 +70,10 @@ def display_scene_content(scene_num: int):
     col1, col2 = st.columns([2, 3])
 
     with col1:
-        if image_path:
-            st.image(image_path)
+        if image_obj is not None:
+            st.image(image_obj, use_column_width=True)
+        elif image_path and image_path.startswith("http"):
+            st.image(image_path, use_column_width=True)
         else:
             # Placeholder for missing image
             st.markdown(
@@ -80,7 +88,17 @@ def display_scene_content(scene_num: int):
     with col2:
         # Prepare text
         paragraphs = scene.get("paragraphs", [])
-        text = "\n\n".join(p.strip() for p in paragraphs)
+        cleaned_paragraphs = []
+        seen = set()
+        for p in paragraphs:
+            p_norm = re.sub(r"\s+", " ", p.strip())
+            if p_norm and p_norm not in seen:
+                cleaned_paragraphs.append(p.strip())
+                seen.add(p_norm)
+
+        if not cleaned_paragraphs:
+            cleaned_paragraphs = ["Story text unavailable for this scene."]
+        text = "\n\n".join(cleaned_paragraphs)
 
         # If the entire text block is wrapped in markdown code fences, extract the content.
         # The original regex was buggy as it deleted the content instead of extracting it.
@@ -112,7 +130,7 @@ def create_scene_page(scene_num: int, custom_nav: bool = False):
             st.write("") # Spacer
             st.divider()
             back_pressed, next_pressed = False, False
-            nav_cols = st.columns([1, 5, 1]) # Use unequal columns to push buttons to the sides
+            nav_cols = st.columns([1, 4, 1]) # Use unequal columns to push buttons to the sides
 
             with nav_cols[0]:
                 if scene_num > 1:
@@ -134,10 +152,10 @@ def create_scene_page(scene_num: int, custom_nav: bool = False):
             if custom_nav:
                 if back_pressed:
                     st.session_state.page_idx -= 1
-                    st.rerun()
+                    getattr(st, "rerun", st.experimental_rerun)()
                 elif next_pressed:
                     st.session_state.page_idx += 1
-                    st.rerun()
+                    getattr(st, "rerun", st.experimental_rerun)()
 
         # Wrap the page content in the central_box layout for consistent styling
         central_box(page_content)

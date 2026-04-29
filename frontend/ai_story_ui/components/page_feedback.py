@@ -11,6 +11,8 @@ import json
 import tempfile
 import sys
 import subprocess
+import os
+from PyPDF2 import PdfReader, PdfWriter
 # Paths to logos
 WEBIS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../webis_logo.png'))
 BAUHAUS_LOGO = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../Bauhaus-Universität_Weimar_logo.png'))
@@ -412,7 +414,7 @@ def render_page():
                 # Reset and go back to start
                 st.session_state.page_idx = 0
                 st.session_state.myuuid = str(uuid.uuid4())
-                st.rerun()
+                getattr(st, "rerun", st.experimental_rerun)()
             st.markdown('</div>', unsafe_allow_html=True)
     central_box(content)
 
@@ -425,3 +427,22 @@ def save_feedback(emp, eng, surp, comment, story_title):
         if not file_exists:
             writer.writerow(["Story Title", "Empathy", "Engagement", "Surprise", "Comment"])
         writer.writerow([story_title, emp, eng, surp, comment]) 
+
+
+def create_booklet_pdf(input_pdf_path="storybook.pdf", output_pdf_path="storybook_booklet.pdf"):
+    """Rearrange a 4-page PDF into booklet order: [0, 3, 1, 2] for double-sided printing."""
+    order = [0, 3, 1, 2]
+    if not os.path.exists(input_pdf_path):
+        print(f"Error: {input_pdf_path} does not exist. Please generate the PDF first.")
+        return False
+    reader = PdfReader(input_pdf_path)
+    if len(reader.pages) < 4:
+        print("Error: PDF must have at least 4 pages for booklet printing.")
+        return False
+    writer = PdfWriter()
+    for i in order:
+        writer.add_page(reader.pages[i])
+    with open(output_pdf_path, "wb") as f:
+        writer.write(f)
+    print(f"Booklet PDF saved as {output_pdf_path}")
+    return True 
